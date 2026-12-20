@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="NanoAgent" default="build" basedir=".">
+
+    <!-- external properties-->
+    <property name="sdk.home" value=""/>
+    <property name="kemulator.dir" value=""/>
+    <property name="proguard.jar" value=""/>
+
+    <!-- project properties-->
+    <property name="profile.CLDS" value="1.1"/>
+    <property name="profile.MIDP" value="2.0"/>
+    <property name="main-midlet.name" value="com.example.app.MainMIDlet"/>
+    <property name="app.name" value="NanoAgent"/>
+    <property name="app.vendor" value="SlavaAndFather Co."/>
+    <property name="app.version" value="1.0.0"/>
+    <property name="created.by" value="${java.version} (${java.vendor})"/>
+
+    <!-- project directories -->
+    <property name="src.dir" location="src"/>
+    <property name="resources.dir" location="resources"/>
+    <property name="build.dir" location="build"/>
+    <property name="classes.dir" location="${build.dir}/classes"/>
+    <property name="obfuscated.dir" location="${build.dir}/obfuscated"/>
+    <property name="preverified.dir" location="${build.dir}/preverified"/>
+    <property name="dist.dir" location="dist"/>
+    <property name="jar.file" location="${dist.dir}/${app.name}.jar"/>
+    <property name="jad.file" location="${dist.dir}/${app.name}.jad"/>
+
+    <!-- CLDC + MIDP  -->
+    <path id="midp.bootclasspath">
+        <pathelement location="${sdk.home}/lib/cldc_${profile.CLDS}.jar"/>
+        <pathelement location="${sdk.home}/lib/midp_${profile.MIDP}.jar"/>
+    </path>
+
+    <!-- tasks: -->
+    <target name="check-sdk">
+        <fail message="Java ME SDK not found at '${sdk.home}'. Run with -Dsdk.home=...">
+            <condition>
+                <not>
+                    <available file="${sdk.home}" type="dir"/>
+                </not>
+            </condition>
+        </fail>
+    </target>
+
+    <target name="check-kemulator">
+        <fail message="KEmulator not found at '${kemulator.dir}'. Run with -Dkemulator.dir=...">
+            <condition>
+                <not>
+                    <available file="${kemulator.dir}" type="dir"/>
+                </not>
+            </condition>
+        </fail>
+    </target>
+
+    <target name="check-proguard">
+        <fail message="ProGuard JAR not found at '${proguard.jar}'. Run with -Dproguard.jar=...">
+            <condition>
+                <not>
+                    <available file="${proguard.jar}"/>
+                </not>
+            </condition>
+        </fail>
+    </target>
+
+    <!-- Clean -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <!-- Prepare -->
+    <target name="prepare" depends="check-sdk">
+        <mkdir dir="${resources.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${preverified.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+
+    <!-- Compile -->
+    <target name="compile" depends="prepare">
+        <javac
+            srcdir="${src.dir}"
+            destdir="${classes.dir}"
+            source="1.3"
+            target="1.3"
+            encoding="UTF-8"
+            debug="true"
+            includeantruntime="false"
+            bootclasspathref="midp.bootclasspath"/>
+    </target>
+
+    <!-- Obfuscate compiled classes with ProGuard. -->
+    <target name="obfuscate" depends="compile,check-proguard">
+        <delete dir="${obfuscated.dir}"/>
+        <mkdir dir="${obfuscated.dir}"/>
+
+        <java jar="${proguard.jar}" fork="true" failonerror="true">
+            <arg value="-injars"/><arg value="${classes.dir}"/>
+            <arg value="-outjars"/><arg value="${obfuscated.dir}"/>
+            <arg value="-libraryjars"/><arg value="${sdk.home}/lib/cldc_${profile.CLDS}.jar"/>
+            <arg value="-libraryjars"/><arg value="${sdk.home}/lib/midp_${profile.MIDP}.jar"/>
+            <arg value="-dontoptimize"/>
+            <arg value="-dontshrink"/>
+            <arg value="-keep"/>
+            <arg value="public class * extends javax.microedition.midlet.MIDlet { public *; }"/>
+        </java>
+    </target>
+
+    <!-- CLDC Preverification -->
+    <target name="preverify" depends="compile">
+
+        <exec executable="${sdk.home}/bin/preverify.exe" failonerror="true">
+
+            <arg value="-classpath"/>
+            <arg value="${sdk.home}/lib/cldc_${profile.CLDS}.jar;${sdk.home}/lib/midp_${profile.MIDP}.jar"/>
+
+            <arg value="-d"/>
+            <arg value="${preverified.dir}"/>
+
+            <arg value="${classes.dir}"/>
+
+        </exec>
+
+    </target>
+
+    <target name="preverify-obfuscated" depends="obfuscate">
+        <delete dir="${preverified.dir}"/>
+        <mkdir dir="${preverified.dir}"/>
+
+        <exec executable="${sdk.home}/bin/preverify.exe" failonerror="true">
+            <arg value="-classpath"/>
+            <arg value="${sdk.home}/lib/cldc_${profile.CLDS}.jar;${sdk.home}/lib/midp_${profile.MIDP}.jar"/>
+            <arg value="-d"/>
+            <arg value="${preverified.dir}"/>
+            <arg value="${obfuscated.dir}"/>
+        </exec>
+    </target>
+
+    <!-- Package JAR -->
+    <target name="jar">
+
+        <jar destfile="${jar.file}">
+
+            <manifest>
+                <attribute name="MIDlet-Name" value="${app.name}"/>
+                <attribute name="MIDlet-Version" value="${app.version}"/>
+                <attribute name="MIDlet-Icon" value="/icon.png"/>
+                <attribute name="MIDlet-Vendor" value="${app.vendor}"/>
+                <attribute name="Created-By" value="${created.by}"/>
+                <attribute name="MIDlet-1" value="${app.name},/icon.png,${main-midlet.name}"/>
+                <attribute name="MicroEdition-Configuration" value="CLDC-${profile.CLDS}"/>
+                <attribute name="MicroEdition-Profile" value="MIDP-${profile.MIDP}"/>
+            </manifest>
+
+            <fileset dir="${preverified.dir}"/>
+            <fileset dir="${resources.dir}" erroronmissingdir="false"/>
+
+        </jar>
+
+        <length file="${jar.file}" property="jar.size"/>
+
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Name: ${app.name}${line.separator}"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Version: ${app.version}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Vendor: ${app.vendor}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-1: ${app.name}, /icon.png, ${main-midlet.name}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MicroEdition-Configuration: CLDC-${profile.CLDS}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MicroEdition-Profile: MIDP-${profile.MIDP}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Jar-URL: ${app.name}.jar${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Jar-Size: ${jar.size}${line.separator}" append="true"/>
+        <echo file="${jad.file}" encoding="UTF-8" message="MIDlet-Icon: /icon.png" append="true"/>
+    </target>
+
+    <!-- Build -->
+    <target name="build" depends="preverify-obfuscated,jar"/>
+    <target name="build-obfuscated" depends="preverify-obfuscated,jar"/>
+
+    <!-- Run emulator -->
+    <target name="run-kemulator" depends="check-kemulator,preverify-obfuscated,jar">
+        <echo message="to watch logs type in console the following: Get-Content '${kemulator.dir}\log.txt' -Tail 30 -Wait"/>
+        <exec executable="${kemulator.dir}/KEmulator.exe"
+              dir="${kemulator.dir}"
+              spawn="true">
+            <arg value="${jar.file}"/>
+        </exec>
+    </target>
+
+</project>
