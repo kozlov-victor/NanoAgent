@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="NanoAgent" default="build" basedir=".">
 
-    <!-- external properties-->
+    <property file="${basedir}/build.properties"/>
+
+    <!-- Defaults for properties not set in the local build.properties file. -->
     <property name="sdk.home" value=""/>
     <property name="kemulator.dir" value=""/>
     <property name="proguard.jar" value=""/>
@@ -9,7 +11,7 @@
     <!-- project properties-->
     <property name="profile.CLDS" value="1.1"/>
     <property name="profile.MIDP" value="2.0"/>
-    <property name="main-midlet.name" value="com.example.app.MainMIDlet"/>
+    <property name="main-midlet.name" value="com.agent.nano.MainMidlet"/>
     <property name="app.name" value="NanoAgent"/>
     <property name="app.vendor" value="SlavaAndFather Co."/>
     <property name="app.version" value="1.0.0"/>
@@ -34,7 +36,7 @@
 
     <!-- tasks: -->
     <target name="check-sdk">
-        <fail message="Java ME SDK not found at '${sdk.home}'. Run with -Dsdk.home=...">
+        <fail message="Java ME SDK not found at '${sdk.home}'. Set sdk.home in build.properties.">
             <condition>
                 <not>
                     <available file="${sdk.home}" type="dir"/>
@@ -44,7 +46,7 @@
     </target>
 
     <target name="check-kemulator">
-        <fail message="KEmulator not found at '${kemulator.dir}'. Run with -Dkemulator.dir=...">
+        <fail message="KEmulator not found at '${kemulator.dir}'. Set kemulator.dir in build.properties.">
             <condition>
                 <not>
                     <available file="${kemulator.dir}" type="dir"/>
@@ -54,13 +56,24 @@
     </target>
 
     <target name="check-proguard">
-        <fail message="ProGuard JAR not found at '${proguard.jar}'. Run with -Dproguard.jar=...">
+        <fail message="ProGuard JAR not found at '${proguard.jar}'. Set proguard.jar in build.properties.">
             <condition>
                 <not>
                     <available file="${proguard.jar}"/>
                 </not>
             </condition>
         </fail>
+    </target>
+
+    <!-- Run manually after changing scripts/font.json; not part of build. -->
+    <target name="generate-font">
+        <exec executable="node" dir="${basedir}" failonerror="true">
+            <arg file="scripts/createFontFromJson.js"/>
+            <arg file="${basedir}/scripts/font.json"/>
+            <arg value="${basedir}/src/"/>
+            <arg value="com.agent.nano"/>
+            <arg value="RegularFont.java"/>
+        </exec>
     </target>
 
     <!-- Clean -->

@@ -1,6 +1,5 @@
-Set your local Ant properties, including the path to ProGuard. The default `build` target always obfuscates the application before preverification and packaging.
-proguard https://github.com/Guardsquare/proguard/releases/tag/v7.10.0
+Set local Ant paths in `build.properties` (copy `build.properties.example` and adjust the paths). This file is ignored by Git. The default `build` target always obfuscates the application before preverification and packaging.
 
--Dsdk.home=D:\j2me\sun\Java_ME_platform_SDK_3.0 
--Dkemulator.dir=D:\j2me\kemnnmod 
--Dproguard.jar=D:\j2me\proguard-7.10.0\lib\proguard.jar
+Download ProGuard from [Guardsquare](https://github.com/Guardsquare/proguard/releases/tag/v7.10.0).
+
+After changing `scripts/font.json`, run `ant generate-font` manually to regenerate `src/com/agent/nano/font/Font.java`, then run `ant build`. Font generation is deliberately not part of the build target and requires Node.js.

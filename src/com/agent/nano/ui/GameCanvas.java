@@ -1,4 +1,4 @@
-package com.example.app;
+package com.agent.nano.ui;
 
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
@@ -7,11 +7,15 @@ public class GameCanvas extends Canvas implements Runnable {
 
     private Thread gameThread;
     private boolean running;
+    private BaseScene scene;
 
-    private int x = 0;
-
-    public GameCanvas() {
+    public GameCanvas(BaseScene scene) {
         setFullScreenMode(true);
+        setScene(scene);
+    }
+
+    public void setScene(BaseScene scene) {
+        this.scene = scene;
     }
 
     public void start() {
@@ -25,12 +29,18 @@ public class GameCanvas extends Canvas implements Runnable {
     }
 
     public void run() {
+        int targetFps = 30;
+        int targetTimePerFrame = 1000 / targetFps;
         while (running) {
+            long started = System.currentTimeMillis();
             update();
             repaint();
-
+            long current = System.currentTimeMillis();
+            long delta = current - started;
+            long timeToSleep = targetTimePerFrame - delta;
+            if (timeToSleep < 0) continue;
             try {
-                Thread.sleep(33); // приблизно 30 FPS
+                Thread.sleep(timeToSleep);
             } catch (InterruptedException e) {
                 break;
             }
@@ -38,25 +48,12 @@ public class GameCanvas extends Canvas implements Runnable {
     }
 
     private void update() {
-        x++;
 
-        if (x > getWidth()) {
-            x = -getWidth();
-        }
     }
 
     protected void paint(Graphics g) {
         g.setColor(20, 20, 40);
         g.fillRect(0, 0, getWidth(), getHeight());
-
-        g.setColor(0, 255, 100);
-        g.fillRect(x, 40, 50, 50);
-
-        g.setColor(255, 255, 255);
-        g.drawString(
-                "Hello from Java 8",
-                5, 5,
-                Graphics.TOP | Graphics.LEFT
-        );
+        scene.render(g);
     }
 }

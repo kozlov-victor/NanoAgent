@@ -1,0 +1,3 @@
+sdk.home=D:\\path\\to\\Java_ME_platform_SDK
+kemulator.dir=D:\\path\\to\\KEmulator
+proguard.jar=D:\\path\\to\\proguard\\lib\\proguard.jar
