@@ -7,6 +7,6 @@ public class Button extends TextLabel {
 
     public Button(BaseFont font, String text) {
         super(font, text);
-        borderColor = new Color().setRGB(30, 30, 30);
+        borderColor = new Color().setRGB(255, 255, 255);
     }
 }

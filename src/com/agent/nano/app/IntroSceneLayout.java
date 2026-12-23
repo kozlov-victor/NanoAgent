@@ -19,7 +19,7 @@ public final class IntroSceneLayout {
         element0.setHeight(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element0.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
         element0.setVerticalAlign(LinearLayout.ALIGN_TOP);
-        element0.bgColor = new Color().setRGB(93, 105, 179);
+        element0.setBgColor(new Color().setRGB(93, 105, 179));
         scene.addControl(element0);
         LinearLayout element1 = new LinearLayout(LinearLayout.HORIZONTAL);
         element1.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
@@ -27,7 +27,6 @@ public final class IntroSceneLayout {
         element0.addControl(element1);
         TextLabel element2 = new TextLabel(font, "Заголовок");
         element2.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
-        element2.setHeight(40, BaseUIElement.UNITS_PX);
         element2.setMargin(2, 5, 2, 5);
         element2.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element2.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
@@ -42,8 +41,8 @@ public final class IntroSceneLayout {
         element4.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element4.setMargin(5, 10, 5, 10);
         element4.setPadding(3, 3, 3, 3);
-        element4.bgColor = new Color().setRGB(78, 2, 2);
-        element4.borderColor = new Color().setRGB(0, 102, 204);
+        element4.setBgColor(new Color().setRGB(78, 2, 2));
+        element4.setBorderColor(new Color().setRGB(0, 102, 204));
         element4.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element4.setVerticalAlignment(TextLabel.ALIGN_TOP);
         element3.addControl(element4);
@@ -51,8 +50,8 @@ public final class IntroSceneLayout {
         element5.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element5.setMargin(5, 10, 5, 10);
         element5.setPadding(3, 3, 3, 3);
-        element5.bgColor = new Color().setRGB(78, 2, 2);
-        element5.borderColor = new Color().setRGB(0, 102, 204);
+        element5.setBgColor(new Color().setRGB(78, 2, 2));
+        element5.setBorderColor(new Color().setRGB(0, 102, 204));
         element5.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element5.setVerticalAlignment(TextLabel.ALIGN_TOP);
         element3.addControl(element5);
@@ -60,8 +59,8 @@ public final class IntroSceneLayout {
         element6.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element6.setMargin(5, 10, 5, 10);
         element6.setPadding(3, 3, 3, 3);
-        element6.bgColor = new Color().setRGB(78, 2, 2);
-        element6.borderColor = new Color().setRGB(0, 102, 204);
+        element6.setBgColor(new Color().setRGB(78, 2, 2));
+        element6.setBorderColor(new Color().setRGB(0, 102, 204));
         element6.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element6.setVerticalAlignment(TextLabel.ALIGN_TOP);
         element3.addControl(element6);
@@ -73,7 +72,7 @@ public final class IntroSceneLayout {
         element8.setMargin(5, 5, 5, 5);
         element8.setPadding(3, 3, 3, 3);
         element8.setWeight(1);
-        element8.borderColor = new Color().setRGB(230, 241, 250);
+        element8.setBorderColor(new Color().setRGB(230, 241, 250));
         element8.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element8.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
         element7.addControl(element8);
@@ -81,7 +80,7 @@ public final class IntroSceneLayout {
         element9.setMargin(5, 5, 5, 5);
         element9.setPadding(3, 3, 3, 3);
         element9.setWeight(1);
-        element9.borderColor = new Color().setRGB(230, 241, 250);
+        element9.setBorderColor(new Color().setRGB(230, 241, 250));
         element9.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element9.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
         element7.addControl(element9);

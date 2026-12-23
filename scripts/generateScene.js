@@ -178,7 +178,7 @@ function fourValues(value, attribute) {
     return parts.map((part) => integer(part.trim(), attribute, 0));
 }
 
-function colorExpression(value, variable, property) {
+function colorExpression(value, variable, setter) {
     const colors = {
         black: '000000', silver: 'C0C0C0', gray: '808080', white: 'FFFFFF',
         maroon: '800000', red: 'FF0000', purple: '800080', fuchsia: 'FF00FF',
@@ -200,11 +200,11 @@ function colorExpression(value, variable, property) {
     } else if (!/^[a-f0-9]{6}$/i.test(hex) || value.charAt(0) !== '#') {
         hex = colors[value.toLowerCase()];
     }
-    if (!hex) fail(`${property} must be a supported CSS color`);
+    if (!hex) fail(`${setter} must be a supported CSS color`);
     const red = parseInt(hex.substring(0, 2), 16);
     const green = parseInt(hex.substring(2, 4), 16);
     const blue = parseInt(hex.substring(4, 6), 16);
-    return `${variable}.${property} = new Color().setRGB(${red}, ${green}, ${blue});`;
+    return `${variable}.${setter}(new Color().setRGB(${red}, ${green}, ${blue}));`;
 }
 
 function parseStyle(style) {
@@ -263,12 +263,12 @@ function emitProperties(node, variable, indent) {
         emit(indent, `${variable}.setHorizontalAlign(LinearLayout.${horizontalValues[horizontal]});`);
         emit(indent, `${variable}.setVerticalAlign(LinearLayout.${verticalValues[vertical]});`);
     }
-    if (a.bgColor !== undefined) emit(indent, colorExpression(a.bgColor, variable, 'bgColor'));
-    if (a.borderColor !== undefined) emit(indent, colorExpression(a.borderColor, variable, 'borderColor'));
+    if (a.bgColor !== undefined) emit(indent, colorExpression(a.bgColor, variable, 'setBgColor'));
+    if (a.borderColor !== undefined) emit(indent, colorExpression(a.borderColor, variable, 'setBorderColor'));
     if (a.style !== undefined) {
         const style = parseStyle(a.style);
-        if (style.bgColor !== undefined) emit(indent, colorExpression(style.bgColor, variable, 'bgColor'));
-        if (style.borderColor !== undefined) emit(indent, colorExpression(style.borderColor, variable, 'borderColor'));
+        if (style.bgColor !== undefined) emit(indent, colorExpression(style.bgColor, variable, 'setBgColor'));
+        if (style.borderColor !== undefined) emit(indent, colorExpression(style.borderColor, variable, 'setBorderColor'));
     }
 
     if (node.name !== 'linearLayout') {

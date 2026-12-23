@@ -9,6 +9,9 @@ public abstract class BaseUIElement {
     public static final int UNITS_PX = -3;
     public static final int UNITS_PERCENT = -4;
 
+    public static final int STROKE_STYLE_NORMAL = 1;
+    public static final int STROKE_STYLE_BOLD = 2;
+
     protected int x;
     protected int y;
     protected int width;
@@ -21,8 +24,9 @@ public abstract class BaseUIElement {
     protected int paddingRight;
     protected int paddingBottom;
     protected int paddingLeft;
-    public Color borderColor;
-    public Color bgColor;
+    protected Color borderColor;
+    protected Color bgColor;
+    protected int strokeStyle = STROKE_STYLE_NORMAL;
 
     private int widthMode = SIZE_WRAP_CONTENT;
     private int explicitWidth = SIZE_WRAP_CONTENT;
@@ -109,6 +113,10 @@ public abstract class BaseUIElement {
         markLayoutDirty();
     }
 
+    public void setStrokeStyle(int strokeStyle) {
+        this.strokeStyle = strokeStyle;
+    }
+
     private void setWrapContentHeight() {
         heightMode = SIZE_WRAP_CONTENT;
         explicitHeight = SIZE_WRAP_CONTENT;
@@ -147,6 +155,14 @@ public abstract class BaseUIElement {
         this.paddingBottom = bottom;
         this.paddingLeft = left;
         markLayoutDirty();
+    }
+
+    public void setBorderColor(Color borderColor) {
+        this.borderColor = borderColor;
+    }
+
+    public void setBgColor(Color bgColor) {
+        this.bgColor = bgColor;
     }
 
     public void setWeight(int weight) {
@@ -311,6 +327,9 @@ public abstract class BaseUIElement {
         if (borderColor!=null) {
             graphics.setColor(borderColor.getIntColor());
             graphics.drawRect(x + marginLeft, y + marginTop, outerWidth - 1, outerHeight - 1);
+            if (strokeStyle==STROKE_STYLE_BOLD) {
+                graphics.drawRect(x + marginLeft + 1, y + marginTop + 1, outerWidth - 2, outerHeight - 2);
+            }
         }
     }
 }
