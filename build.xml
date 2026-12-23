@@ -166,7 +166,7 @@
     <!-- Package JAR -->
     <target name="jar">
 
-        <jar destfile="${jar.file}">
+        <jar destfile="${jar.file}" compress="true" level="9">
 
             <manifest>
                 <attribute name="MIDlet-Name" value="${app.name}"/>

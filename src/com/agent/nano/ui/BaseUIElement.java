@@ -42,6 +42,9 @@ public abstract class BaseUIElement {
     private boolean layoutDirty = true;
     private int cachedAvailableWidth = -1;
     private int cachedAvailableHeight = -1;
+    private String action;
+
+    public static BaseUIElement currentActiveElement;
 
     public void setWidth(int width, int measure) {
         if (width == SIZE_WRAP_CONTENT) {
@@ -316,6 +319,14 @@ public abstract class BaseUIElement {
         return layoutHeightOverride >= 0 || heightPercent >= 0 || heightMode == SIZE_MATCH_PARENT || explicitHeight >= 0;
     }
 
+    public String getAction() {
+        return action;
+    }
+
+    public void setAction(String action) {
+        this.action = action;
+    }
+
     public void render(Graphics graphics) {
         int outerWidth = width + paddingLeft + paddingRight;
         int outerHeight = height + paddingTop + paddingBottom;
@@ -327,8 +338,8 @@ public abstract class BaseUIElement {
         if (borderColor!=null) {
             graphics.setColor(borderColor.getIntColor());
             graphics.drawRect(x + marginLeft, y + marginTop, outerWidth - 1, outerHeight - 1);
-            if (strokeStyle==STROKE_STYLE_BOLD) {
-                graphics.drawRect(x + marginLeft + 1, y + marginTop + 1, outerWidth - 2, outerHeight - 2);
+            if (strokeStyle==STROKE_STYLE_BOLD || BaseUIElement.currentActiveElement==this) {
+                graphics.drawRect(x + marginLeft + 1, y + marginTop + 1, outerWidth - 3, outerHeight - 3);
             }
         }
     }

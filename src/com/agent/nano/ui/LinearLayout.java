@@ -87,6 +87,10 @@ public class LinearLayout extends BaseUIElement {
         return isLayoutDirty() || hasDirtyChildren();
     }
 
+    public Enumeration getControlsIterator() {
+        return controls.elements();
+    }
+
     private boolean hasDirtyChildren() {
         Enumeration en = controls.elements();
         while (en.hasMoreElements()) {

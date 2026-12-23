@@ -137,10 +137,6 @@ const javaKeywords = new Set([
 
 function collectIds(node, ids) {
     if (node.name !== 'scene') {
-        const allowed = node.name === 'linearLayout'
-            ? ['id', 'orientation', 'width', 'height', 'margin', 'padding', 'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style']
-            : ['id', 'width', 'height', 'margin', 'padding', 'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style'];
-        assertAttributes(node, allowed);
         const id = node.attributes.id;
         if (id !== undefined) {
             if (!/^[A-Za-z_$][\w$]*$/.test(id) || javaKeywords.has(id)) {
@@ -281,17 +277,15 @@ function emitProperties(node, variable, indent) {
         emit(indent, `${variable}.setHorizontalAlignment(TextLabel.${horizontalValues[horizontal]});`);
         emit(indent, `${variable}.setVerticalAlignment(TextLabel.${verticalValues[vertical]});`);
     }
+    if (a.action!==undefined) {
+        emit(indent, `${variable}.setAction("${a.action}");`);
+    }
 }
 
 function emitElement(node, parentVariable, indent) {
-    const common = ['width', 'height', 'margin', 'padding', 'weight', 'bgColor', 'borderColor', 'style'];
-    const allowed = node.name === 'linearLayout'
-        ? common.concat(['id', 'orientation', 'horizontalAlign', 'verticalAlign'])
-        : common.concat(['id', 'horizontalAlign', 'verticalAlign']);
     if (node.name !== 'linearLayout' && node.name !== 'textLabel' && node.name !== 'button') {
         fail(`Unsupported UI element <${node.name}>`);
     }
-    assertAttributes(node, allowed);
 
     const variable = `element${nextId++}`;
     if (node.name === 'linearLayout') {

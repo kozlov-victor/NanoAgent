@@ -56,4 +56,10 @@ public class GameCanvas extends Canvas implements Runnable {
         g.fillRect(0, 0, getWidth(), getHeight());
         scene.render(g);
     }
+
+    protected void keyPressed(int keyCode) {
+        super.keyPressed(keyCode);
+        int gameAction = getGameAction(keyCode);
+        scene.onKeyPressed(gameAction);
+    }
 }

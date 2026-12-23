@@ -2,9 +2,10 @@
 <scene xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="Scene.xsd">
     <linearLayout orientation="vertical" width="match_parent" height="match_parent"
-                  style="background-color: var(--bg-color);">
+                  style="background-color: var(--bg-color)">
         <linearLayout>
             <textLabel
+                    id="infoText"
                     margin="2,5,2,5"
                     width="match_parent"
                     horizontalAlign="center"
@@ -20,6 +21,7 @@
             verticalAlign="center"
         >
             <button
+                    action="action1"
                     padding="3,3,3,3"
                     margin="5,10,5,10"
                     horizontalAlign="center"
@@ -29,6 +31,7 @@
                 Кнопка 1
             </button>
             <button
+                    action="action2"
                     padding="3,3,3,3"
                     margin="5,10,5,10"
                     horizontalAlign="center"
@@ -38,6 +41,7 @@
                 Кнопка 2
             </button>
             <button
+                    action="action3"
                     padding="3,3,3,3"
                     margin="5,10,5,10"
                     horizontalAlign="center"
@@ -49,6 +53,7 @@
         </linearLayout>
         <linearLayout orientation="horizontal">
             <textLabel
+                    action="left"
                     margin="5,5,5,5"
                     weight="1"
                     padding="3,3,3,3"
@@ -59,6 +64,7 @@
                 left
             </textLabel>
             <textLabel
+                    action="right"
                     margin="5,5,5,5"
                     weight="1"
                     padding="3,3,3,3"
