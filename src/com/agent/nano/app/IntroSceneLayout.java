@@ -17,12 +17,17 @@ public final class IntroSceneLayout {
         LinearLayout element0 = new LinearLayout(LinearLayout.VERTICAL);
         element0.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element0.setHeight(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
+        element0.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
+        element0.setVerticalAlign(LinearLayout.ALIGN_TOP);
         element0.bgColor = new Color().setRGB(93, 105, 179);
         scene.addControl(element0);
         LinearLayout element1 = new LinearLayout(LinearLayout.HORIZONTAL);
+        element1.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
+        element1.setVerticalAlign(LinearLayout.ALIGN_TOP);
         element0.addControl(element1);
         TextLabel element2 = new TextLabel(font, "Заголовок");
         element2.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
+        element2.setHeight(40, BaseUIElement.UNITS_PX);
         element2.setMargin(2, 5, 2, 5);
         element2.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element2.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
@@ -30,6 +35,8 @@ public final class IntroSceneLayout {
         LinearLayout element3 = new LinearLayout(LinearLayout.VERTICAL);
         element3.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
         element3.setWeight(1);
+        element3.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
+        element3.setVerticalAlign(LinearLayout.ALIGN_CENTER_VERTICAL);
         element0.addControl(element3);
         Button element4 = new Button(font, "Кнопка 1");
         element4.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
@@ -59,12 +66,24 @@ public final class IntroSceneLayout {
         element6.setVerticalAlignment(TextLabel.ALIGN_TOP);
         element3.addControl(element6);
         LinearLayout element7 = new LinearLayout(LinearLayout.HORIZONTAL);
+        element7.setHorizontalAlign(LinearLayout.ALIGN_LEFT);
+        element7.setVerticalAlign(LinearLayout.ALIGN_TOP);
         element0.addControl(element7);
-        TextLabel element8 = new TextLabel(font, "footer");
-        element8.setWidth(BaseUIElement.SIZE_MATCH_PARENT, BaseUIElement.UNITS_PX);
-        element8.setMargin(2, 5, 2, 5);
+        TextLabel element8 = new TextLabel(font, "left");
+        element8.setMargin(5, 5, 5, 5);
+        element8.setPadding(3, 3, 3, 3);
+        element8.setWeight(1);
+        element8.borderColor = new Color().setRGB(230, 241, 250);
         element8.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
         element8.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
         element7.addControl(element8);
+        TextLabel element9 = new TextLabel(font, "right");
+        element9.setMargin(5, 5, 5, 5);
+        element9.setPadding(3, 3, 3, 3);
+        element9.setWeight(1);
+        element9.borderColor = new Color().setRGB(230, 241, 250);
+        element9.setHorizontalAlignment(TextLabel.ALIGN_CENTER);
+        element9.setVerticalAlignment(TextLabel.ALIGN_MIDDLE);
+        element7.addControl(element9);
     }
 }

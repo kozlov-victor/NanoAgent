@@ -138,8 +138,8 @@ const javaKeywords = new Set([
 function collectIds(node, ids) {
     if (node.name !== 'scene') {
         const allowed = node.name === 'linearLayout'
-            ? ['id', 'orientation', 'width', 'height', 'margin', 'padding', 'weight', 'bgColor', 'borderColor', 'style']
-            : ['id', 'width', 'height', 'margin', 'padding', 'weight', 'horizontalAlignment', 'verticalAlignment', 'bgColor', 'borderColor', 'style'];
+            ? ['id', 'orientation', 'width', 'height', 'margin', 'padding', 'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style']
+            : ['id', 'width', 'height', 'margin', 'padding', 'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style'];
         assertAttributes(node, allowed);
         const id = node.attributes.id;
         if (id !== undefined) {
@@ -253,6 +253,16 @@ function emitProperties(node, variable, indent) {
     if (a.margin !== undefined) emit(indent, `${variable}.setMargin(${fourValues(a.margin, 'margin').join(', ')});`);
     if (a.padding !== undefined) emit(indent, `${variable}.setPadding(${fourValues(a.padding, 'padding').join(', ')});`);
     if (a.weight !== undefined) emit(indent, `${variable}.setWeight(${integer(a.weight, 'weight', 0)});`);
+    if (node.name === 'linearLayout') {
+        const horizontal = a.horizontalAlign || 'left';
+        const vertical = a.verticalAlign || 'top';
+        const horizontalValues = { left: 'ALIGN_LEFT', center: 'ALIGN_CENTER', right: 'ALIGN_RIGHT' };
+        const verticalValues = { top: 'ALIGN_TOP', center: 'ALIGN_CENTER_VERTICAL', bottom: 'ALIGN_BOTTOM' };
+        if (!horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
+        if (!verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
+        emit(indent, `${variable}.setHorizontalAlign(LinearLayout.${horizontalValues[horizontal]});`);
+        emit(indent, `${variable}.setVerticalAlign(LinearLayout.${verticalValues[vertical]});`);
+    }
     if (a.bgColor !== undefined) emit(indent, colorExpression(a.bgColor, variable, 'bgColor'));
     if (a.borderColor !== undefined) emit(indent, colorExpression(a.borderColor, variable, 'borderColor'));
     if (a.style !== undefined) {
@@ -262,12 +272,12 @@ function emitProperties(node, variable, indent) {
     }
 
     if (node.name !== 'linearLayout') {
-        const horizontal = a.horizontalAlignment || 'left';
-        const vertical = a.verticalAlignment || 'top';
+        const horizontal = a.horizontalAlign || 'left';
+        const vertical = a.verticalAlign || 'top';
         const horizontalValues = { left: 'ALIGN_LEFT', center: 'ALIGN_CENTER', right: 'ALIGN_RIGHT' };
         const verticalValues = { top: 'ALIGN_TOP', middle: 'ALIGN_MIDDLE', bottom: 'ALIGN_BOTTOM' };
-        if (!horizontalValues[horizontal]) fail(`Invalid horizontalAlignment "${horizontal}"`);
-        if (!verticalValues[vertical]) fail(`Invalid verticalAlignment "${vertical}"`);
+        if (!horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
+        if (!verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
         emit(indent, `${variable}.setHorizontalAlignment(TextLabel.${horizontalValues[horizontal]});`);
         emit(indent, `${variable}.setVerticalAlignment(TextLabel.${verticalValues[vertical]});`);
     }
@@ -276,8 +286,8 @@ function emitProperties(node, variable, indent) {
 function emitElement(node, parentVariable, indent) {
     const common = ['width', 'height', 'margin', 'padding', 'weight', 'bgColor', 'borderColor', 'style'];
     const allowed = node.name === 'linearLayout'
-        ? common.concat(['id', 'orientation'])
-        : common.concat(['id', 'horizontalAlignment', 'verticalAlignment']);
+        ? common.concat(['id', 'orientation', 'horizontalAlign', 'verticalAlign'])
+        : common.concat(['id', 'horizontalAlign', 'verticalAlign']);
     if (node.name !== 'linearLayout' && node.name !== 'textLabel' && node.name !== 'button') {
         fail(`Unsupported UI element <${node.name}>`);
     }

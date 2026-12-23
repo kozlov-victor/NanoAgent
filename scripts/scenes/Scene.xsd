@@ -60,6 +60,16 @@
         <xs:attribute name="margin" type="edgesType"/>
         <xs:attribute name="padding" type="edgesType"/>
         <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
+        <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
+        <xs:attribute name="verticalAlign" default="top">
+            <xs:simpleType>
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="top"/>
+                    <xs:enumeration value="center"/>
+                    <xs:enumeration value="bottom"/>
+                </xs:restriction>
+            </xs:simpleType>
+        </xs:attribute>
         <xs:attribute name="bgColor" type="colorType"/>
         <xs:attribute name="borderColor" type="colorType"/>
         <xs:attribute name="style" type="xs:string"/>
@@ -72,8 +82,8 @@
         <xs:attribute name="margin" type="edgesType"/>
         <xs:attribute name="padding" type="edgesType"/>
         <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
-        <xs:attribute name="horizontalAlignment" type="horizontalAlignmentType" default="left"/>
-        <xs:attribute name="verticalAlignment" type="verticalAlignmentType" default="top"/>
+        <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
+        <xs:attribute name="verticalAlign" type="verticalAlignmentType" default="top"/>
         <xs:attribute name="bgColor" type="colorType"/>
         <xs:attribute name="borderColor" type="colorType"/>
         <xs:attribute name="style" type="xs:string"/>
