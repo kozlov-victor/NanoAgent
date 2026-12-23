@@ -50,10 +50,18 @@ public class LinearLayout extends BaseUIElement {
         if (needsLayout(availableWidth, availableHeight)) {
             return true;
         }
+        return hasDirtyChildren();
+    }
+
+    protected boolean hasDirtyLayoutTree() {
+        return isLayoutDirty() || hasDirtyChildren();
+    }
+
+    private boolean hasDirtyChildren() {
         Enumeration en = controls.elements();
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
-            if (control.needsLayoutIncludingChildren(availableWidth, availableHeight)) {
+            if (control.hasDirtyLayoutTree()) {
                 return true;
             }
         }
@@ -61,7 +69,7 @@ public class LinearLayout extends BaseUIElement {
     }
 
     public void layout(int availableWidth, int availableHeight) {
-        if (!needsLayout(availableWidth, availableHeight)) {
+        if (!needsLayout(availableWidth, availableHeight) && !hasDirtyChildren()) {
             return;
         }
         super.layout(availableWidth, availableHeight);
@@ -75,9 +83,20 @@ public class LinearLayout extends BaseUIElement {
 
     private void layoutHorizontal(int availableWidth, int availableHeight) {
         int contentWidth = getLayoutWidth();
-        boolean wrapWidth = contentWidth == SIZE_WRAP_CONTENT;
-        if (wrapWidth) {
-            contentWidth = availableWidth;
+        if (contentWidth == SIZE_WRAP_CONTENT) {
+            contentWidth = availableWidth
+                    - marginLeft - marginRight - paddingLeft - paddingRight;
+            if (contentWidth < 0) {
+                contentWidth = 0;
+            }
+        }
+        int contentHeight = getLayoutHeight();
+        if (contentHeight == SIZE_WRAP_CONTENT) {
+            contentHeight = availableHeight
+                    - marginTop - marginBottom - paddingTop - paddingBottom;
+            if (contentHeight < 0) {
+                contentHeight = 0;
+            }
         }
 
         int fixedUsed = 0;
@@ -90,8 +109,12 @@ public class LinearLayout extends BaseUIElement {
                 totalWeight += control.getWeight();
             } else {
                 control.clearLayoutOverrides();
-                control.layout(contentWidth - fixedUsed, availableHeight);
-                fixedUsed += control.margin * 2 + control.width + control.padding * 2;
+                control.setLayoutPosition(
+                        x + marginLeft + paddingLeft + fixedUsed,
+                        y + marginTop + paddingTop);
+                control.layout(contentWidth - fixedUsed, contentHeight);
+                fixedUsed += control.marginLeft + control.marginRight
+                        + control.width + control.paddingLeft + control.paddingRight;
             }
         }
 
@@ -101,10 +124,12 @@ public class LinearLayout extends BaseUIElement {
         }
 
         en = controls.elements();
-        int cursor = x + margin + padding;
+        int cursor = x + marginLeft + paddingLeft;
         int weightCursor = 0;
+        int fixedCursor = 0;
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
+            control.setLayoutPosition(cursor, y + marginTop + paddingTop);
 
             if (control.getWeight() > 0 && totalWeight > 0) {
                 int weightEnd = weightCursor + control.getWeight();
@@ -114,18 +139,28 @@ public class LinearLayout extends BaseUIElement {
                 if (allocatedWidth < 0) {
                     allocatedWidth = 0;
                 }
+                int childWidth = allocatedWidth
+                        - control.marginLeft - control.marginRight
+                        - control.paddingLeft - control.paddingRight;
+                if (childWidth < 0) {
+                    childWidth = 0;
+                }
                 control.clearLayoutOverrides();
-                control.setLayoutWidthOverride(allocatedWidth);
-                control.layout(allocatedWidth, availableHeight);
+                control.setLayoutWidthOverride(childWidth);
+                control.layout(allocatedWidth, contentHeight);
                 weightCursor = weightEnd;
+            } else {
+                control.layout(contentWidth - fixedCursor, contentHeight);
             }
-
-            control.x = cursor;
-            control.y = y + margin + padding;
-            cursor += control.margin * 2 + control.width + control.padding * 2;
+            cursor += control.marginLeft + control.marginRight
+                    + control.width + control.paddingLeft + control.paddingRight;
+            if (control.getWeight() == 0) {
+                fixedCursor += control.marginLeft + control.marginRight
+                        + control.width + control.paddingLeft + control.paddingRight;
+            }
         }
 
-        int totalWidth = cursor - (x + margin + padding);
+        int totalWidth = cursor - (x + marginLeft + paddingLeft);
         if (!hasConstrainedWidth()) {
             width = totalWidth;
         }
@@ -135,9 +170,20 @@ public class LinearLayout extends BaseUIElement {
 
     private void layoutVertical(int availableWidth, int availableHeight) {
         int contentHeight = getLayoutHeight();
-        boolean wrapHeight = contentHeight == SIZE_WRAP_CONTENT;
-        if (wrapHeight) {
-            contentHeight = availableHeight;
+        if (contentHeight == SIZE_WRAP_CONTENT) {
+            contentHeight = availableHeight
+                    - marginTop - marginBottom - paddingTop - paddingBottom;
+            if (contentHeight < 0) {
+                contentHeight = 0;
+            }
+        }
+        int contentWidth = getLayoutWidth();
+        if (contentWidth == SIZE_WRAP_CONTENT) {
+            contentWidth = availableWidth
+                    - marginLeft - marginRight - paddingLeft - paddingRight;
+            if (contentWidth < 0) {
+                contentWidth = 0;
+            }
         }
 
         int fixedUsed = 0;
@@ -150,8 +196,12 @@ public class LinearLayout extends BaseUIElement {
                 totalWeight += control.getWeight();
             } else {
                 control.clearLayoutOverrides();
-                control.layout(availableWidth, contentHeight - fixedUsed);
-                fixedUsed += control.margin * 2 + control.height + control.padding * 2;
+                control.setLayoutPosition(
+                        x + marginLeft + paddingLeft,
+                        y + marginTop + paddingTop + fixedUsed);
+                control.layout(contentWidth, contentHeight - fixedUsed);
+                fixedUsed += control.marginTop + control.marginBottom
+                        + control.height + control.paddingTop + control.paddingBottom;
             }
         }
 
@@ -161,10 +211,12 @@ public class LinearLayout extends BaseUIElement {
         }
 
         en = controls.elements();
-        int cursor = y + margin + padding;
+        int cursor = y + marginTop + paddingTop;
         int weightCursor = 0;
+        int fixedCursor = 0;
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
+            control.setLayoutPosition(x + marginLeft + paddingLeft, cursor);
 
             if (control.getWeight() > 0 && totalWeight > 0) {
                 int weightEnd = weightCursor + control.getWeight();
@@ -174,18 +226,28 @@ public class LinearLayout extends BaseUIElement {
                 if (allocatedHeight < 0) {
                     allocatedHeight = 0;
                 }
+                int childHeight = allocatedHeight
+                        - control.marginTop - control.marginBottom
+                        - control.paddingTop - control.paddingBottom;
+                if (childHeight < 0) {
+                    childHeight = 0;
+                }
                 control.clearLayoutOverrides();
-                control.setLayoutHeightOverride(allocatedHeight);
-                control.layout(availableWidth, allocatedHeight);
+                control.setLayoutHeightOverride(childHeight);
+                control.layout(contentWidth, allocatedHeight);
                 weightCursor = weightEnd;
+            } else {
+                control.layout(contentWidth, contentHeight - fixedCursor);
             }
-
-            control.x = x + margin + padding;
-            control.y = cursor;
-            cursor += control.margin * 2 + control.height + control.padding * 2;
+            if (control.getWeight() == 0) {
+                fixedCursor += control.marginTop + control.marginBottom
+                        + control.height + control.paddingTop + control.paddingBottom;
+            }
+            cursor += control.marginTop + control.marginBottom
+                    + control.height + control.paddingTop + control.paddingBottom;
         }
 
-        int totalHeight = cursor - (y + margin + padding);
+        int totalHeight = cursor - (y + marginTop + paddingTop);
         if (!hasConstrainedHeight()) {
             height = totalHeight;
         }
@@ -201,7 +263,8 @@ public class LinearLayout extends BaseUIElement {
         Enumeration en = controls.elements();
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
-            int childHeight = control.margin * 2 + control.height + control.padding * 2;
+            int childHeight = control.marginTop + control.marginBottom
+                    + control.height + control.paddingTop + control.paddingBottom;
             if (childHeight > maxHeight) {
                 maxHeight = childHeight;
             }
@@ -217,7 +280,8 @@ public class LinearLayout extends BaseUIElement {
         Enumeration en = controls.elements();
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
-            int childWidth = control.margin * 2 + control.width + control.padding * 2;
+            int childWidth = control.marginLeft + control.marginRight
+                    + control.width + control.paddingLeft + control.paddingRight;
             if (childWidth > maxWidth) {
                 maxWidth = childWidth;
             }

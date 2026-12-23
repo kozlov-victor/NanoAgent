@@ -29,5 +29,8 @@ bin/
 ### Mac OS ###
 .DS_Store
 
+/build/
+/out/
+
 # Local Ant tool paths
 /build.properties

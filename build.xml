@@ -76,6 +76,18 @@
         </exec>
     </target>
 
+    <!-- Run manually after changing scripts/scenes/IntroScene.xml. -->
+    <target name="generate-scenes">
+        <exec executable="node" dir="${basedir}" failonerror="true">
+            <arg file="scripts/generateScene.js" description="script"/>
+            <arg file="scripts/scenes/IntroScene.xhtml" description="target"/>
+            <arg value="${src.dir}/"/>
+            <arg value="com.agent.nano.app" description="package"/>
+            <arg value="IntroSceneLayout" description="class name"/>
+            <arg file="scripts/scenes/Declarations.css" description="css variables path"/>
+        </exec>
+    </target>
+
     <!-- Clean -->
     <target name="clean">
         <delete dir="${build.dir}"/>
@@ -93,14 +105,15 @@
     <!-- Compile -->
     <target name="compile" depends="prepare">
         <javac
-            srcdir="${src.dir}"
             destdir="${classes.dir}"
             source="1.3"
             target="1.3"
             encoding="UTF-8"
-            debug="true"
+            debug="false"
             includeantruntime="false"
-            bootclasspathref="midp.bootclasspath"/>
+            bootclasspathref="midp.bootclasspath">
+            <src path="${src.dir}"/>
+        </javac>
     </target>
 
     <!-- Obfuscate compiled classes with ProGuard. -->
@@ -114,7 +127,7 @@
             <arg value="-libraryjars"/><arg value="${sdk.home}/lib/cldc_${profile.CLDS}.jar"/>
             <arg value="-libraryjars"/><arg value="${sdk.home}/lib/midp_${profile.MIDP}.jar"/>
             <arg value="-dontoptimize"/>
-            <arg value="-dontshrink"/>
+<!--            <arg value="-dontshrink"/>-->
             <arg value="-keep"/>
             <arg value="public class * extends javax.microedition.midlet.MIDlet { public *; }"/>
         </java>

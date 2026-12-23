@@ -37,7 +37,8 @@ public abstract class BaseScene {
         if (layoutDirty || canvasChanged) {
             Enumeration en = controls.elements();
             while (en.hasMoreElements()) {
-                ((BaseUIElement) en.nextElement()).layout(availableWidth, availableHeight);
+                BaseUIElement control = (BaseUIElement) en.nextElement();
+                control.layout(availableWidth - control.x, availableHeight - control.y);
             }
             cachedWidth = availableWidth;
             cachedHeight = availableHeight;
@@ -46,8 +47,10 @@ public abstract class BaseScene {
             Enumeration en = controls.elements();
             while (en.hasMoreElements()) {
                 BaseUIElement control = (BaseUIElement) en.nextElement();
-                if (control.needsLayoutIncludingChildren(availableWidth, availableHeight)) {
-                    control.layout(availableWidth, availableHeight);
+                int controlAvailableWidth = availableWidth - control.x;
+                int controlAvailableHeight = availableHeight - control.y;
+                if (control.needsLayoutIncludingChildren(controlAvailableWidth, controlAvailableHeight)) {
+                    control.layout(controlAvailableWidth, controlAvailableHeight);
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.agent.nano;
 
+import com.agent.nano.app.IntroScene;
 import com.agent.nano.ui.GameCanvas;
 
 import javax.microedition.lcdui.Display;

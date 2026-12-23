@@ -138,8 +138,8 @@ public class TextLabel extends BaseUIElement {
                         info.width,
                         info.height,
                         Sprite.TRANS_NONE,
-                        x + margin + padding + horizontalOffset + cursorX + info.offsetX,
-                        y + margin + padding + verticalOffset + line * lineHeight + ascent + info.offsetY,
+                        x + marginLeft + paddingLeft + horizontalOffset + cursorX + info.offsetX,
+                        y + marginTop + paddingTop + verticalOffset + line * lineHeight + ascent + info.offsetY,
                         Graphics.TOP | Graphics.LEFT
                 );
             }

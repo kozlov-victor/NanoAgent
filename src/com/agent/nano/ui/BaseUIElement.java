@@ -6,15 +6,21 @@ public abstract class BaseUIElement {
     public static final int SIZE_WRAP_CONTENT = -1;
     public static final int SIZE_MATCH_PARENT = -2;
 
-    public static final int MEASURE_PX = -3;
-    public static final int MEASURE_PERCENT = -4;
+    public static final int UNITS_PX = -3;
+    public static final int UNITS_PERCENT = -4;
 
-    public int x;
-    public int y;
-    public int width;
-    public int height;
-    public int margin;
-    public int padding;
+    protected int x;
+    protected int y;
+    protected int width;
+    protected int height;
+    protected int marginTop;
+    protected int marginRight;
+    protected int marginBottom;
+    protected int marginLeft;
+    protected int paddingTop;
+    protected int paddingRight;
+    protected int paddingBottom;
+    protected int paddingLeft;
     public Color borderColor;
     public Color bgColor;
 
@@ -45,7 +51,7 @@ public abstract class BaseUIElement {
         if (width < 0) {
             throw new IllegalArgumentException("Width must be non-negative");
         }
-        if (measure == MEASURE_PERCENT) {
+        if (measure == UNITS_PERCENT) {
             setWidthPercent(width);
             return;
         }
@@ -92,7 +98,7 @@ public abstract class BaseUIElement {
         if (height < 0) {
             throw new IllegalArgumentException("Height must be non-negative");
         }
-        if (measure == MEASURE_PERCENT) {
+        if (measure == UNITS_PERCENT) {
             setHeightPercent(height);
             return;
         }
@@ -127,19 +133,19 @@ public abstract class BaseUIElement {
         markLayoutDirty();
     }
 
-    public void setPosition(int x, int y) {
-        this.x = x;
-        this.y = y;
+    public void setMargin(int top, int right, int bottom, int left) {
+        this.marginTop = top;
+        this.marginRight = right;
+        this.marginBottom = bottom;
+        this.marginLeft = left;
         markLayoutDirty();
     }
 
-    public void setMargin(int margin) {
-        this.margin = margin;
-        markLayoutDirty();
-    }
-
-    public void setPadding(int padding) {
-        this.padding = padding;
+    public void setPadding(int top, int right, int bottom, int left) {
+        this.paddingTop = top;
+        this.paddingRight = right;
+        this.paddingBottom = bottom;
+        this.paddingLeft = left;
         markLayoutDirty();
     }
 
@@ -155,6 +161,14 @@ public abstract class BaseUIElement {
 
     public int getWeight() {
         return weight;
+    }
+
+    public void setLayoutPosition(int x, int y) {
+        if (this.x != x || this.y != y) {
+            this.x = x;
+            this.y = y;
+            markLayoutDirty();
+        }
     }
 
     public void setLayoutWidthOverride(int width) {
@@ -181,10 +195,6 @@ public abstract class BaseUIElement {
         }
     }
 
-    public boolean isLayoutDirty() {
-        return layoutDirty;
-    }
-
     public boolean needsLayout(int availableWidth, int availableHeight) {
         return layoutDirty
                 || cachedAvailableWidth != availableWidth
@@ -193,6 +203,14 @@ public abstract class BaseUIElement {
 
     protected boolean needsLayoutIncludingChildren(int availableWidth, int availableHeight) {
         return needsLayout(availableWidth, availableHeight);
+    }
+
+    public boolean isLayoutDirty() {
+        return layoutDirty;
+    }
+
+    protected boolean hasDirtyLayoutTree() {
+        return layoutDirty;
     }
 
     protected void markLayoutDirty() {
@@ -211,12 +229,12 @@ public abstract class BaseUIElement {
             width = layoutWidthOverride;
         } else if (widthPercent >= 0) {
             int outerWidth = availableWidth * widthPercent / 100;
-            width = outerWidth - margin * 2 - padding * 2;
+            width = outerWidth - marginLeft - marginRight - paddingLeft - paddingRight;
             if (width < 0) {
                 width = 0;
             }
         } else if (widthMode == SIZE_MATCH_PARENT) {
-            width = availableWidth - x - margin * 2 - padding * 2;
+            width = availableWidth - marginLeft - marginRight - paddingLeft - paddingRight;
             if (width < 0) {
                 width = 0;
             }
@@ -228,12 +246,12 @@ public abstract class BaseUIElement {
             height = layoutHeightOverride;
         } else if (heightPercent >= 0) {
             int outerHeight = availableHeight * heightPercent / 100;
-            height = outerHeight - margin * 2 - padding * 2;
+            height = outerHeight - marginTop - marginBottom - paddingTop - paddingBottom;
             if (height < 0) {
                 height = 0;
             }
         } else if (heightMode == SIZE_MATCH_PARENT) {
-            height = availableHeight - y - margin * 2 - padding * 2;
+            height = availableHeight - marginTop - marginBottom - paddingTop - paddingBottom;
             if (height < 0) {
                 height = 0;
             }
@@ -283,16 +301,16 @@ public abstract class BaseUIElement {
     }
 
     public void render(Graphics graphics) {
-        int outerWidth = width + padding * 2;
-        int outerHeight = height + padding * 2;
+        int outerWidth = width + paddingLeft + paddingRight;
+        int outerHeight = height + paddingTop + paddingBottom;
 
         if (bgColor!=null) {
             graphics.setColor(bgColor.getIntColor());
-            graphics.fillRect(x + margin, y + margin, outerWidth, outerHeight);
+            graphics.fillRect(x + marginLeft, y + marginTop, outerWidth, outerHeight);
         }
         if (borderColor!=null) {
             graphics.setColor(borderColor.getIntColor());
-            graphics.drawRect(x + margin, y + margin, outerWidth - 1, outerHeight - 1);
+            graphics.drawRect(x + marginLeft, y + marginTop, outerWidth - 1, outerHeight - 1);
         }
     }
 }
