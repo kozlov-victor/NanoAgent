@@ -1,79 +1,102 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <scene xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:noNamespaceSchemaLocation="Scene.xsd">
-    <linearLayout orientation="vertical" width="match_parent" height="match_parent"
-                  style="background-color: var(--bg-color)">
-        <linearLayout>
-            <textLabel
-                    id="infoText"
-                    margin="2,5,2,5"
-                    width="match_parent"
-                    horizontalAlign="center"
-                    verticalAlign="middle"
+    <frameLayout id="sceneRoot" width="match_parent" height="match_parent">
+        <linearLayout id="sceneContent" orientation="vertical"
+                      width="match_parent" height="match_parent"
+                      style="background-color: var(--bg-color); border-color: #ffffff">
+            <linearLayout>
+                <textLabel
+                        id="infoText"
+                        margin="2,5,2,5"
+                        width="match_parent"
+                        horizontalAlign="center"
+                        verticalAlign="middle"
+                >
+                    Заголовок
+                </textLabel>
+            </linearLayout>
+            <linearLayout
+                orientation="vertical"
+                width="match_parent"
+                weight="1"
+                verticalAlign="center"
             >
-                Заголовок
-            </textLabel>
+                <button
+                        action="action1"
+                        padding="3,3,3,3"
+                        margin="5,10,5,10"
+                        horizontalAlign="center"
+                        width="match_parent"
+                        style="border-color: var(--main-color); background-color: var(--button-color);"
+                >
+                    Кнопка 1
+                </button>
+                <button
+                        action="action2"
+                        padding="3,3,3,3"
+                        margin="5,10,5,10"
+                        horizontalAlign="center"
+                        width="match_parent"
+                        style="border-color: var(--main-color); background-color: var(--button-color);"
+                >
+                    Кнопка 2
+                </button>
+                <button
+                        action="action3"
+                        padding="3,3,3,3"
+                        margin="5,10,5,10"
+                        horizontalAlign="center"
+                        width="match_parent"
+                        style="border-color: var(--main-color); background-color: var(--button-color);"
+                >
+                    Кнопка 3
+                </button>
+            </linearLayout>
+            <linearLayout orientation="horizontal">
+                <textLabel
+                        action="left"
+                        margin="5,5,5,5"
+                        weight="1"
+                        padding="3,3,3,3"
+                        horizontalAlign="center"
+                        verticalAlign="middle"
+                        style="border-color: #e6f1fa"
+                >
+                    left
+                </textLabel>
+                <textLabel
+                        action="right"
+                        margin="5,5,5,5"
+                        weight="1"
+                        padding="3,3,3,3"
+                        horizontalAlign="center"
+                        verticalAlign="middle"
+                        style="border-color: #e6f1fa"
+                >
+                    right
+                </textLabel>
+            </linearLayout>
         </linearLayout>
-        <linearLayout
-            orientation="vertical"
-            width="match_parent"
-            weight="1"
-            verticalAlign="center"
-        >
-            <button
-                    action="action1"
-                    padding="3,3,3,3"
-                    margin="5,10,5,10"
-                    horizontalAlign="center"
-                    width="match_parent"
-                    style="border-color: var(--main-color); background-color: var(--button-color);"
-            >
-                Кнопка 1
-            </button>
-            <button
-                    action="action2"
-                    padding="3,3,3,3"
-                    margin="5,10,5,10"
-                    horizontalAlign="center"
-                    width="match_parent"
-                    style="border-color: var(--main-color); background-color: var(--button-color);"
-            >
-                Кнопка 2
-            </button>
-            <button
-                    action="action3"
-                    padding="3,3,3,3"
-                    margin="5,10,5,10"
-                    horizontalAlign="center"
-                    width="match_parent"
-                    style="border-color: var(--main-color); background-color: var(--button-color);"
-            >
-                Кнопка 3
-            </button>
-        </linearLayout>
-        <linearLayout orientation="horizontal">
-            <textLabel
-                    action="left"
-                    margin="5,5,5,5"
-                    weight="1"
-                    padding="3,3,3,3"
-                    horizontalAlign="center"
-                    verticalAlign="middle"
-                    style="border-color: #e6f1fa"
-            >
-                left
-            </textLabel>
-            <textLabel
-                    action="right"
-                    margin="5,5,5,5"
-                    weight="1"
-                    padding="3,3,3,3"
-                    horizontalAlign="center"
-                    verticalAlign="middle"
-                    style="border-color: #e6f1fa"
-            >
-                right
-            </textLabel>
-        </linearLayout>
-    </linearLayout>
+        <frameLayout id="modalContainer" width="match_parent" height="match_parent">
+            <linearLayout id="testDialogLayer" orientation="vertical"
+                          width="match_parent" height="match_parent"
+                          style="background-color: #0041c5"
+                          horizontalAlign="center" verticalAlign="center">
+                <linearLayout id="testDialogPanel" orientation="vertical"
+                              width="85%" padding="8,8,8,8"
+                              style="background-color: #5d69b3; border-color: #ffffff">
+                    <textLabel horizontalAlign="center">Тестовий діалог</textLabel>
+                    <textLabel width="match_parent" margin="8,0,8,0">
+                        Це вікно відображається поверх вмісту сцени.
+                    </textLabel>
+                    <button id="dismissButton" action="dismissTestDialog" horizontalAlign="center"
+                            padding="4,8,4,8" margin="4,0,0,0"
+                            style="background-color: #4e0202; border-color: #ffffff">
+                        Закрити
+                    </button>
+                </linearLayout>
+            </linearLayout>
+        </frameLayout>
+    </frameLayout>
 </scene>

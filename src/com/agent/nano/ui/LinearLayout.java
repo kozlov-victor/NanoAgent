@@ -1,10 +1,8 @@
 package com.agent.nano.ui;
 
-import javax.microedition.lcdui.Graphics;
 import java.util.Enumeration;
-import java.util.Vector;
 
-public class LinearLayout extends BaseUIElement {
+public class LinearLayout extends BaseLayout {
     public static final int HORIZONTAL = 0;
     public static final int VERTICAL = 1;
 
@@ -16,7 +14,6 @@ public class LinearLayout extends BaseUIElement {
     public static final int ALIGN_CENTER_VERTICAL = 1;
     public static final int ALIGN_BOTTOM = 2;
 
-    private final Vector controls = new Vector();
     private int orientation = HORIZONTAL;
     private int horizontalAlign = ALIGN_LEFT;
     private int verticalAlign = ALIGN_TOP;
@@ -62,46 +59,6 @@ public class LinearLayout extends BaseUIElement {
         }
     }
 
-    public void addControl(BaseUIElement control) {
-        if (control == null) {
-            throw new IllegalArgumentException("Control must not be null");
-        }
-        controls.addElement(control);
-        markLayoutDirty();
-    }
-
-    public void removeControl(BaseUIElement control) {
-        if (controls.removeElement(control)) {
-            markLayoutDirty();
-        }
-    }
-
-    public boolean needsLayoutIncludingChildren(int availableWidth, int availableHeight) {
-        if (needsLayout(availableWidth, availableHeight)) {
-            return true;
-        }
-        return hasDirtyChildren();
-    }
-
-    protected boolean hasDirtyLayoutTree() {
-        return isLayoutDirty() || hasDirtyChildren();
-    }
-
-    public Enumeration getControlsIterator() {
-        return controls.elements();
-    }
-
-    private boolean hasDirtyChildren() {
-        Enumeration en = controls.elements();
-        while (en.hasMoreElements()) {
-            BaseUIElement control = (BaseUIElement) en.nextElement();
-            if (control.hasDirtyLayoutTree()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public void layout(int availableWidth, int availableHeight) {
         if (!needsLayout(availableWidth, availableHeight) && !hasDirtyChildren()) {
             return;
@@ -116,22 +73,8 @@ public class LinearLayout extends BaseUIElement {
     }
 
     private void layoutHorizontal(int availableWidth, int availableHeight) {
-        int contentWidth = getLayoutWidth();
-        if (contentWidth == SIZE_WRAP_CONTENT) {
-            contentWidth = availableWidth
-                    - marginLeft - marginRight - paddingLeft - paddingRight;
-            if (contentWidth < 0) {
-                contentWidth = 0;
-            }
-        }
-        int contentHeight = getLayoutHeight();
-        if (contentHeight == SIZE_WRAP_CONTENT) {
-            contentHeight = availableHeight
-                    - marginTop - marginBottom - paddingTop - paddingBottom;
-            if (contentHeight < 0) {
-                contentHeight = 0;
-            }
-        }
+        int contentWidth = getContentWidth(availableWidth);
+        int contentHeight = getContentHeight(availableHeight);
 
         int fixedUsed = 0;
         int totalWeight = 0;
@@ -229,22 +172,8 @@ public class LinearLayout extends BaseUIElement {
     }
 
     private void layoutVertical(int availableWidth, int availableHeight) {
-        int contentHeight = getLayoutHeight();
-        if (contentHeight == SIZE_WRAP_CONTENT) {
-            contentHeight = availableHeight
-                    - marginTop - marginBottom - paddingTop - paddingBottom;
-            if (contentHeight < 0) {
-                contentHeight = 0;
-            }
-        }
-        int contentWidth = getLayoutWidth();
-        if (contentWidth == SIZE_WRAP_CONTENT) {
-            contentWidth = availableWidth
-                    - marginLeft - marginRight - paddingLeft - paddingRight;
-            if (contentWidth < 0) {
-                contentWidth = 0;
-            }
-        }
+        int contentHeight = getContentHeight(availableHeight);
+        int contentWidth = getContentWidth(availableWidth);
 
         int fixedUsed = 0;
         int totalWeight = 0;
@@ -345,41 +274,14 @@ public class LinearLayout extends BaseUIElement {
         if (hasConstrainedHeight()) {
             return;
         }
-        int maxHeight = 0;
-        Enumeration en = controls.elements();
-        while (en.hasMoreElements()) {
-            BaseUIElement control = (BaseUIElement) en.nextElement();
-            int childHeight = control.marginTop + control.marginBottom
-                    + control.height + control.paddingTop + control.paddingBottom;
-            if (childHeight > maxHeight) {
-                maxHeight = childHeight;
-            }
-        }
-        height = maxHeight;
+        height = getMaxChildHeight();
     }
 
     private void measureWidth(int availableWidth) {
         if (hasConstrainedWidth()) {
             return;
         }
-        int maxWidth = 0;
-        Enumeration en = controls.elements();
-        while (en.hasMoreElements()) {
-            BaseUIElement control = (BaseUIElement) en.nextElement();
-            int childWidth = control.marginLeft + control.marginRight
-                    + control.width + control.paddingLeft + control.paddingRight;
-            if (childWidth > maxWidth) {
-                maxWidth = childWidth;
-            }
-        }
-        width = maxWidth;
+        width = getMaxChildWidth();
     }
 
-    public void render(Graphics graphics) {
-        super.render(graphics);
-        Enumeration en = controls.elements();
-        while (en.hasMoreElements()) {
-            ((BaseUIElement) en.nextElement()).render(graphics);
-        }
-    }
 }

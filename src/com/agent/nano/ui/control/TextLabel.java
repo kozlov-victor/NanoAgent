@@ -23,7 +23,10 @@ public class TextLabel extends BaseUIElement {
     private String text;
     private int ascent;
     private int lineHeight;
-    private int textWrapWidth = -1;
+    private int[] lineStarts = new int[1];
+    private int[] lineEnds = new int[1];
+    private int[] lineWidths = new int[1];
+    private int[] lineOffsets = new int[1];
     private int horizontalAlignment = ALIGN_LEFT;
     private int verticalAlignment = ALIGN_TOP;
     private int lineCount = 1;
@@ -95,11 +98,6 @@ public class TextLabel extends BaseUIElement {
     public void render(Graphics graphics) {
         super.render(graphics);
 
-        int[] lineWidths = calculateLineWidths(textWrapWidth);
-        int cursorX = 0;
-        int line = 0;
-        CharInfo info;
-
         int textBlockHeight = lineCount * lineHeight;
         int verticalOffset = 0;
         int extraHeight = height - textBlockHeight;
@@ -111,39 +109,32 @@ public class TextLabel extends BaseUIElement {
             }
         }
 
-        for (int i = 0; i < text.length(); i++) {
-            char character = text.charAt(i);
-            if (character == '\n') {
-                cursorX = 0;
-                line++;
-                continue;
-            }
-
-            info = font.getCharInfo(character);
-            if (info == null) {
-                continue;
-            }
-
-            if (textWrapWidth >= 0 && cursorX > 0 && cursorX + info.advance > textWrapWidth) {
-                cursorX = 0;
-                line++;
-            }
-
+        for (int line = 0; line < lineCount; line++) {
+            int cursorX = 0;
             int horizontalOffset = getHorizontalOffset(lineWidths[line]);
-            if (info.width > 0 && info.height > 0) {
-                graphics.drawRegion(
-                        font.getBitmap(),
-                        info.posX,
-                        info.posY,
-                        info.width,
-                        info.height,
-                        Sprite.TRANS_NONE,
-                        x + marginLeft + paddingLeft + horizontalOffset + cursorX + info.offsetX,
-                        y + marginTop + paddingTop + verticalOffset + line * lineHeight + ascent + info.offsetY,
-                        Graphics.TOP | Graphics.LEFT
-                );
+            for (int i = lineStarts[line]; i < lineEnds[line]; i++) {
+                CharInfo info = font.getCharInfo(text.charAt(i));
+                if (info == null) {
+                    continue;
+                }
+
+                if (info.width > 0 && info.height > 0) {
+                    graphics.drawRegion(
+                            font.getBitmap(),
+                            info.posX,
+                            info.posY,
+                            info.width,
+                            info.height,
+                            Sprite.TRANS_NONE,
+                            x + marginLeft + paddingLeft + horizontalOffset
+                                    + lineOffsets[line] + cursorX + info.offsetX,
+                            y + marginTop + paddingTop + verticalOffset
+                                    + line * lineHeight + ascent + info.offsetY,
+                            Graphics.TOP | Graphics.LEFT
+                    );
+                }
+                cursorX += info.advance;
             }
-            cursorX += info.advance;
         }
     }
 
@@ -161,56 +152,147 @@ public class TextLabel extends BaseUIElement {
         return 0;
     }
 
-    private int[] calculateLineWidths(int maxTextWidth) {
-        int[] widths = new int[lineCount];
+    private void addLine(int start, int end) {
+        int lineIndex = lineCount++;
+        lineStarts[lineIndex] = start;
+        lineEnds[lineIndex] = end;
+
         int cursorX = 0;
-        int line = 0;
-
-        for (int i = 0; i < text.length(); i++) {
-            char character = text.charAt(i);
-            if (character == '\n') {
-                widths[line] = cursorX;
-                cursorX = 0;
-                line++;
-                continue;
-            }
-
-            CharInfo info = font.getCharInfo(character);
+        int minX = 0;
+        int maxX = 0;
+        for (int i = start; i < end; i++) {
+            CharInfo info = font.getCharInfo(text.charAt(i));
             if (info == null) {
                 continue;
             }
-
-            if (maxTextWidth >= 0 && cursorX > 0 && cursorX + info.advance > maxTextWidth) {
-                widths[line] = cursorX;
-                cursorX = 0;
-                line++;
+            if (info.width > 0 && info.height > 0) {
+                int glyphLeft = cursorX + info.offsetX;
+                int glyphRight = glyphLeft + info.width;
+                if (glyphLeft < minX) {
+                    minX = glyphLeft;
+                }
+                if (glyphRight > maxX) {
+                    maxX = glyphRight;
+                }
             }
-
             cursorX += info.advance;
         }
-
-        if (line < widths.length) {
-            widths[line] = cursorX;
+        if (cursorX > maxX) {
+            maxX = cursorX;
         }
-        return widths;
+        lineOffsets[lineIndex] = -minX;
+        lineWidths[lineIndex] = maxX - minX;
+    }
+
+    private int getTextWidth(int start, int end) {
+        int cursorX = 0;
+        int minX = 0;
+        int maxX = 0;
+        for (int i = start; i < end; i++) {
+            CharInfo info = font.getCharInfo(text.charAt(i));
+            if (info == null) {
+                continue;
+            }
+            if (info.width > 0 && info.height > 0) {
+                int glyphLeft = cursorX + info.offsetX;
+                int glyphRight = glyphLeft + info.width;
+                if (glyphLeft < minX) {
+                    minX = glyphLeft;
+                }
+                if (glyphRight > maxX) {
+                    maxX = glyphRight;
+                }
+            }
+            cursorX += info.advance;
+        }
+        if (cursorX > maxX) {
+            maxX = cursorX;
+        }
+        return maxX - minX;
+    }
+
+    private boolean isWrapWhitespace(char character) {
+        return character == ' ' || character == '\t' || character == '\r' || character == '\f';
+    }
+
+    private int splitLongWord(int start, int end, int maxTextWidth) {
+        int segmentStart = start;
+        for (int i = start + 1; i <= end; i++) {
+            if (getTextWidth(segmentStart, i) > maxTextWidth && i - segmentStart > 1) {
+                addLine(segmentStart, i - 1);
+                segmentStart = i - 1;
+            }
+        }
+        return segmentStart;
+    }
+
+    private void layoutLines(int maxTextWidth) {
+        int capacity = text.length() + 1;
+        lineStarts = new int[capacity];
+        lineEnds = new int[capacity];
+        lineWidths = new int[capacity];
+        lineOffsets = new int[capacity];
+        lineCount = 0;
+
+        int lineStart = 0;
+        int index = 0;
+        boolean lineHasWord = false;
+        while (index < text.length()) {
+            char character = text.charAt(index);
+            if (character == '\n') {
+                addLine(lineStart, index);
+                lineStart = ++index;
+                lineHasWord = false;
+                continue;
+            }
+
+            int whitespaceStart = index;
+            while (index < text.length() && isWrapWhitespace(text.charAt(index))) {
+                index++;
+            }
+            int wordStart = index;
+            while (index < text.length()
+                    && text.charAt(index) != '\n'
+                    && !isWrapWhitespace(text.charAt(index))) {
+                index++;
+            }
+            int wordEnd = index;
+
+            if (wordStart == wordEnd) {
+                continue;
+            }
+
+            if (maxTextWidth >= 0 && lineHasWord
+                    && getTextWidth(lineStart, wordEnd) > maxTextWidth) {
+                addLine(lineStart, whitespaceStart);
+                lineStart = wordStart;
+                index = wordStart;
+                lineHasWord = false;
+                continue;
+            }
+
+            if (maxTextWidth >= 0 && !lineHasWord
+                    && getTextWidth(wordStart, wordEnd) > maxTextWidth) {
+                lineStart = splitLongWord(wordStart, wordEnd, maxTextWidth);
+                lineHasWord = true;
+                index = wordEnd;
+                continue;
+            }
+            lineHasWord = true;
+        }
+
+        addLine(lineStart, text.length());
     }
 
     private void measure(int maxTextWidth) {
-        textWrapWidth = maxTextWidth;
-        int cursorX = 0;
+        layoutLines(maxTextWidth);
         int maxWidth = 0;
         int maxAscent = 0;
         int maxDescent = 0;
-        int lineCount = 1;
 
         for (int i = 0; i < text.length(); i++) {
             char character = text.charAt(i);
             if (character == '\n') {
-                if (cursorX > maxWidth) {
-                    maxWidth = cursorX;
-                }
-                cursorX = 0;
-                lineCount++;
                 continue;
             }
 
@@ -218,16 +300,6 @@ public class TextLabel extends BaseUIElement {
             if (info == null) {
                 continue;
             }
-
-            if (maxTextWidth >= 0 && cursorX > 0 && cursorX + info.advance > maxTextWidth) {
-                if (cursorX > maxWidth) {
-                    maxWidth = cursorX;
-                }
-                cursorX = 0;
-                lineCount++;
-            }
-
-            cursorX += info.advance;
             if (info.width > 0 && info.height > 0) {
                 if (-info.offsetY > maxAscent) {
                     maxAscent = -info.offsetY;
@@ -238,12 +310,13 @@ public class TextLabel extends BaseUIElement {
             }
         }
 
-        if (cursorX > maxWidth) {
-            maxWidth = cursorX;
+        for (int i = 0; i < lineCount; i++) {
+            if (lineWidths[i] > maxWidth) {
+                maxWidth = lineWidths[i];
+            }
         }
         ascent = maxAscent;
         lineHeight = Math.max(DEFAULT_LINE_HEIGHT, ascent + maxDescent);
-        this.lineCount = lineCount;
 
         if (!hasConstrainedWidth()) {
             width = maxWidth;

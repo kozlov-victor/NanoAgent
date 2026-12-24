@@ -143,7 +143,13 @@ function collectIds(node, ids) {
                 fail(`id "${id}" must be a valid non-keyword Java field name`);
             }
             if (ids[id]) fail(`Duplicate element id "${id}"`);
-            ids[id] = node.name === 'linearLayout' ? 'LinearLayout' : node.name === 'button' ? 'Button' : 'TextLabel';
+            const elementTypes = {
+                linearLayout: 'LinearLayout',
+                frameLayout: 'FrameLayout',
+                button: 'Button',
+                textLabel: 'TextLabel'
+            };
+            ids[id] = elementTypes[node.name];
         }
     }
     node.children.forEach((child) => collectIds(child, ids));
@@ -267,7 +273,7 @@ function emitProperties(node, variable, indent) {
         if (style.borderColor !== undefined) emit(indent, colorExpression(style.borderColor, variable, 'setBorderColor'));
     }
 
-    if (node.name !== 'linearLayout') {
+    if (node.name === 'textLabel' || node.name === 'button') {
         const horizontal = a.horizontalAlign || 'left';
         const vertical = a.verticalAlign || 'top';
         const horizontalValues = { left: 'ALIGN_LEFT', center: 'ALIGN_CENTER', right: 'ALIGN_RIGHT' };
@@ -283,18 +289,28 @@ function emitProperties(node, variable, indent) {
 }
 
 function emitElement(node, parentVariable, indent) {
-    if (node.name !== 'linearLayout' && node.name !== 'textLabel' && node.name !== 'button') {
+    if (node.name !== 'linearLayout' && node.name !== 'frameLayout'
+            && node.name !== 'textLabel' && node.name !== 'button') {
         fail(`Unsupported UI element <${node.name}>`);
     }
 
     const variable = `element${nextId++}`;
     if (node.name === 'linearLayout') {
+        assertAttributes(node, ['id', 'orientation', 'width', 'height', 'margin', 'padding',
+            'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style']);
         if (node.text.trim() !== '') fail('<linearLayout> cannot contain text');
         const orientation = node.attributes.orientation || 'horizontal';
         const orientationValues = { horizontal: 'HORIZONTAL', vertical: 'VERTICAL' };
         if (!orientationValues[orientation]) fail(`Invalid orientation "${orientation}"`);
         emit(indent, `LinearLayout ${variable} = new LinearLayout(LinearLayout.${orientationValues[orientation]});`);
+    } else if (node.name === 'frameLayout') {
+        assertAttributes(node, ['id', 'width', 'height', 'margin', 'padding', 'weight',
+            'bgColor', 'borderColor', 'style']);
+        if (node.text.trim() !== '') fail('<frameLayout> cannot contain text');
+        emit(indent, `FrameLayout ${variable} = new FrameLayout();`);
     } else {
+        assertAttributes(node, ['id', 'width', 'height', 'margin', 'padding', 'weight',
+            'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style', 'action']);
         if (node.children.length !== 0) fail(`<${node.name}> cannot contain nested elements`);
         const text = node.text.trim();
         if (text.length === 0) fail(`<${node.name}> must have text content`);
@@ -322,6 +338,7 @@ lines.push(`package ${packageName};`, '');
 lines.push('import com.agent.nano.ui.BaseScene;');
 lines.push('import com.agent.nano.ui.BaseUIElement;');
 lines.push('import com.agent.nano.ui.Color;');
+lines.push('import com.agent.nano.ui.FrameLayout;');
 lines.push('import com.agent.nano.ui.LinearLayout;');
 lines.push('import com.agent.nano.ui.control.Button;');
 lines.push('import com.agent.nano.ui.control.TextLabel;');

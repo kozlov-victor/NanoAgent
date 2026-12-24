@@ -82,10 +82,9 @@ public abstract class BaseScene {
         while (en.hasMoreElements()) {
             BaseUIElement control = (BaseUIElement) en.nextElement();
             if (control.getAction()!=null) activeControls.addElement(control);
-            if (control instanceof LinearLayout) {
-                LinearLayout ll = (LinearLayout) control;
-                Enumeration llEnum = ll.getControlsIterator();
-                populateActiveControls(llEnum);
+            if (control instanceof BaseLayout) {
+                BaseLayout layout = (BaseLayout) control;
+                populateActiveControls(layout.getControlsIterator());
             }
         }
     }

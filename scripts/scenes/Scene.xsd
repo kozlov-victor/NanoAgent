@@ -37,16 +37,29 @@
     <xs:group name="layoutChildren">
         <xs:choice>
             <xs:element ref="linearLayout"/>
+            <xs:element ref="frameLayout"/>
             <xs:element ref="textLabel"/>
             <xs:element ref="button"/>
         </xs:choice>
     </xs:group>
 
+    <xs:attributeGroup name="containerAttributes">
+        <xs:attribute name="id" type="xs:NCName"/>
+        <xs:attribute name="width" type="dimensionType"/>
+        <xs:attribute name="height" type="dimensionType"/>
+        <xs:attribute name="margin" type="edgesType"/>
+        <xs:attribute name="padding" type="edgesType"/>
+        <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
+        <xs:attribute name="bgColor" type="colorType"/>
+        <xs:attribute name="borderColor" type="colorType"/>
+        <xs:attribute name="style" type="xs:string"/>
+    </xs:attributeGroup>
+
     <xs:complexType name="containerType">
         <xs:sequence>
             <xs:group ref="layoutChildren" minOccurs="0" maxOccurs="unbounded"/>
         </xs:sequence>
-        <xs:attribute name="id" type="xs:NCName"/>
+        <xs:attributeGroup ref="containerAttributes"/>
         <xs:attribute name="orientation" default="horizontal">
             <xs:simpleType>
                 <xs:restriction base="xs:string">
@@ -55,11 +68,6 @@
                 </xs:restriction>
             </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="width" type="dimensionType"/>
-        <xs:attribute name="height" type="dimensionType"/>
-        <xs:attribute name="margin" type="edgesType"/>
-        <xs:attribute name="padding" type="edgesType"/>
-        <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
         <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
         <xs:attribute name="verticalAlign" default="top">
             <xs:simpleType>
@@ -70,9 +78,13 @@
                 </xs:restriction>
             </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="bgColor" type="colorType"/>
-        <xs:attribute name="borderColor" type="colorType"/>
-        <xs:attribute name="style" type="xs:string"/>
+    </xs:complexType>
+
+    <xs:complexType name="frameType">
+        <xs:sequence>
+            <xs:group ref="layoutChildren" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attributeGroup ref="containerAttributes"/>
     </xs:complexType>
 
     <xs:complexType name="textControlType" mixed="true">
@@ -99,6 +111,7 @@
         </xs:complexType>
     </xs:element>
     <xs:element name="linearLayout" type="containerType"/>
+    <xs:element name="frameLayout" type="frameType"/>
     <xs:element name="textLabel" type="textControlType"/>
     <xs:element name="button" type="textControlType"/>
 </xs:schema>
