@@ -255,15 +255,16 @@ function emitProperties(node, variable, indent) {
     if (a.margin !== undefined) emit(indent, `${variable}.setMargin(${fourValues(a.margin, 'margin').join(', ')});`);
     if (a.padding !== undefined) emit(indent, `${variable}.setPadding(${fourValues(a.padding, 'padding').join(', ')});`);
     if (a.weight !== undefined) emit(indent, `${variable}.setWeight(${integer(a.weight, 'weight', 0)});`);
+    if (a.backgroundPattern !== undefined) emit(indent, `${variable}.setBackgroundPattern(Image.createImage("${a.backgroundPattern}"));`);
     if (node.name === 'linearLayout') {
-        const horizontal = a.horizontalAlign || 'left';
-        const vertical = a.verticalAlign || 'top';
+        const horizontal = a.horizontalAlign;
+        const vertical = a.verticalAlign;
         const horizontalValues = { left: 'ALIGN_LEFT', center: 'ALIGN_CENTER', right: 'ALIGN_RIGHT' };
         const verticalValues = { top: 'ALIGN_TOP', center: 'ALIGN_CENTER_VERTICAL', bottom: 'ALIGN_BOTTOM' };
-        if (!horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
-        if (!verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
-        emit(indent, `${variable}.setHorizontalAlign(LinearLayout.${horizontalValues[horizontal]});`);
-        emit(indent, `${variable}.setVerticalAlign(LinearLayout.${verticalValues[vertical]});`);
+        if (horizontal && !horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
+        if (vertical && !verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
+        if (horizontal) emit(indent, `${variable}.setHorizontalAlign(LinearLayout.${horizontalValues[horizontal]});`);
+        if (vertical) emit(indent, `${variable}.setVerticalAlign(LinearLayout.${verticalValues[vertical]});`);
     }
     if (a.bgColor !== undefined) emit(indent, colorExpression(a.bgColor, variable, 'setBgColor'));
     if (a.borderColor !== undefined) emit(indent, colorExpression(a.borderColor, variable, 'setBorderColor'));
@@ -274,14 +275,14 @@ function emitProperties(node, variable, indent) {
     }
 
     if (node.name === 'textLabel' || node.name === 'button') {
-        const horizontal = a.horizontalAlign || 'left';
-        const vertical = a.verticalAlign || 'top';
+        const horizontal = a.horizontalAlign;
+        const vertical = a.verticalAlign;
         const horizontalValues = { left: 'ALIGN_LEFT', center: 'ALIGN_CENTER', right: 'ALIGN_RIGHT' };
         const verticalValues = { top: 'ALIGN_TOP', middle: 'ALIGN_MIDDLE', bottom: 'ALIGN_BOTTOM' };
-        if (!horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
-        if (!verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
-        emit(indent, `${variable}.setHorizontalAlignment(TextLabel.${horizontalValues[horizontal]});`);
-        emit(indent, `${variable}.setVerticalAlignment(TextLabel.${verticalValues[vertical]});`);
+        if (horizontal && !horizontalValues[horizontal]) fail(`Invalid horizontalAlign "${horizontal}"`);
+        if (vertical && !verticalValues[vertical]) fail(`Invalid verticalAlign "${vertical}"`);
+        if (horizontal) emit(indent, `${variable}.setHorizontalAlignment(TextLabel.${horizontalValues[horizontal]});`);
+        if (vertical) emit(indent, `${variable}.setVerticalAlignment(TextLabel.${verticalValues[vertical]});`);
     }
     if (a.action!==undefined) {
         emit(indent, `${variable}.setAction("${a.action}");`);
@@ -297,7 +298,7 @@ function emitElement(node, parentVariable, indent) {
     const variable = `element${nextId++}`;
     if (node.name === 'linearLayout') {
         assertAttributes(node, ['id', 'orientation', 'width', 'height', 'margin', 'padding',
-            'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style']);
+            'weight', 'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style', 'backgroundPattern']);
         if (node.text.trim() !== '') fail('<linearLayout> cannot contain text');
         const orientation = node.attributes.orientation || 'horizontal';
         const orientationValues = { horizontal: 'HORIZONTAL', vertical: 'VERTICAL' };
@@ -312,9 +313,9 @@ function emitElement(node, parentVariable, indent) {
         assertAttributes(node, ['id', 'width', 'height', 'margin', 'padding', 'weight',
             'horizontalAlign', 'verticalAlign', 'bgColor', 'borderColor', 'style', 'action']);
         if (node.children.length !== 0) fail(`<${node.name}> cannot contain nested elements`);
-        const text = node.text.trim();
-        if (text.length === 0) fail(`<${node.name}> must have text content`);
-        emit(indent, `${node.name === 'button' ? 'Button' : 'TextLabel'} ${variable} = new ${node.name === 'button' ? 'Button' : 'TextLabel'}(font, ${javaString(text)});`);
+        const text = node.text.trim().split(' ').map(it=>it.trim()).filter(it=>it.length).join(' ');
+        emit(indent, `${node.name === 'button' ? 'Button' : 'TextLabel'} ${variable} = new ${node.name === 'button' ? 'Button' : 'TextLabel'}(font);`);
+        emit(indent, `${variable}.setText(${javaString(text)});`);
     }
 
     emitProperties(node, variable, indent);
@@ -343,6 +344,8 @@ lines.push('import com.agent.nano.ui.LinearLayout;');
 lines.push('import com.agent.nano.ui.control.Button;');
 lines.push('import com.agent.nano.ui.control.TextLabel;');
 lines.push('import com.agent.nano.ui.font.BaseFont;', '');
+lines.push('import javax.microedition.lcdui.Image;', '');
+lines.push('import java.io.IOException;', '');
 lines.push('// Generated by scripts/generateScene.js. Do not edit by hand.');
 lines.push(`public final class ${className} {`);
 Object.keys(ids).forEach((id) => {
@@ -351,7 +354,7 @@ Object.keys(ids).forEach((id) => {
 if (Object.keys(ids).length > 0) lines.push('');
 lines.push(`    private ${className}() {`);
 lines.push('    }', '');
-lines.push('    public static void populate(BaseScene scene, BaseFont font) {');
+lines.push('    public static void populate(BaseScene scene, BaseFont font) throws IOException {');
 scene.children.forEach((child) => emitElement(child, 'scene', 2));
 lines.push('    }', '}','');
 

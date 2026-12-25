@@ -5,8 +5,8 @@ import com.agent.nano.ui.font.BaseFont;
 
 public class Button extends TextLabel {
 
-    public Button(BaseFont font, String text) {
-        super(font, text);
+    public Button(BaseFont font) {
+        super(font);
         borderColor = new Color().setRGB(255, 255, 255);
     }
 }

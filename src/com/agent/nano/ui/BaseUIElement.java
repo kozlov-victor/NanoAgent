@@ -1,6 +1,8 @@
 package com.agent.nano.ui;
 
 import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.game.Sprite;
 
 public abstract class BaseUIElement {
     public static final int SIZE_WRAP_CONTENT = -1;
@@ -27,6 +29,7 @@ public abstract class BaseUIElement {
     protected Color borderColor;
     protected Color bgColor;
     protected int strokeStyle = STROKE_STYLE_NORMAL;
+    private Image backgroundPattern;
 
     private int widthMode = SIZE_WRAP_CONTENT;
     private int explicitWidth = SIZE_WRAP_CONTENT;
@@ -44,7 +47,7 @@ public abstract class BaseUIElement {
     private int cachedAvailableHeight = -1;
     private String action;
 
-    public static BaseUIElement currentActiveElement;
+    public static BaseUIElement currentActiveControl;
 
     public void setWidth(int width, int measure) {
         if (width == SIZE_WRAP_CONTENT) {
@@ -220,6 +223,10 @@ public abstract class BaseUIElement {
                 || cachedAvailableHeight != availableHeight;
     }
 
+    public void setBackgroundPattern(Image backgroundPattern) {
+        this.backgroundPattern = backgroundPattern;
+    }
+
     protected boolean needsLayoutIncludingChildren(int availableWidth, int availableHeight) {
         return needsLayout(availableWidth, availableHeight);
     }
@@ -295,6 +302,9 @@ public abstract class BaseUIElement {
         if (layoutWidthOverride >= 0) {
             return layoutWidthOverride;
         }
+        if (widthPercent >= 0) {
+            return width;
+        }
         if (widthMode == SIZE_WRAP_CONTENT) {
             return SIZE_WRAP_CONTENT;
         }
@@ -304,6 +314,9 @@ public abstract class BaseUIElement {
     public int getLayoutHeight() {
         if (layoutHeightOverride >= 0) {
             return layoutHeightOverride;
+        }
+        if (heightPercent >= 0) {
+            return height;
         }
         if (heightMode == SIZE_WRAP_CONTENT) {
             return SIZE_WRAP_CONTENT;
@@ -335,10 +348,38 @@ public abstract class BaseUIElement {
             graphics.setColor(bgColor.getIntColor());
             graphics.fillRect(x + marginLeft, y + marginTop, outerWidth, outerHeight);
         }
+        if (backgroundPattern != null && outerWidth > 0 && outerHeight > 0) {
+            int clipX = graphics.getClipX();
+            int clipY = graphics.getClipY();
+            int clipWidth = graphics.getClipWidth();
+            int clipHeight = graphics.getClipHeight();
+
+            int patternX = x + marginLeft;
+            int patternY = y + marginTop;
+            int patternWidth = backgroundPattern.getWidth();
+            int patternHeight = backgroundPattern.getHeight();
+
+            graphics.clipRect(patternX, patternY, outerWidth, outerHeight);
+            for (int tileY = patternY; tileY < patternY + outerHeight; tileY += patternHeight) {
+                for (int tileX = patternX; tileX < patternX + outerWidth; tileX += patternWidth) {
+                    graphics.drawRegion(
+                            backgroundPattern,
+                            0 ,0,
+                            patternWidth,
+                            patternHeight,
+                            Sprite.TRANS_NONE,
+                            tileX,
+                            tileY,
+                            Graphics.TOP | Graphics.LEFT
+                    );
+                }
+            }
+            graphics.setClip(clipX, clipY, clipWidth, clipHeight);
+        }
         if (borderColor!=null) {
             graphics.setColor(borderColor.getIntColor());
             graphics.drawRect(x + marginLeft, y + marginTop, outerWidth - 1, outerHeight - 1);
-            if (strokeStyle==STROKE_STYLE_BOLD || BaseUIElement.currentActiveElement==this) {
+            if (strokeStyle==STROKE_STYLE_BOLD || BaseUIElement.currentActiveControl ==this) {
                 graphics.drawRect(x + marginLeft + 1, y + marginTop + 1, outerWidth - 3, outerHeight - 3);
             }
         }

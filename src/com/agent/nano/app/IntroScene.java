@@ -9,20 +9,37 @@ import java.io.IOException;
 
 public class IntroScene extends BaseScene {
 
+    private BaseUIElement currentActiveControl;
+
     public IntroScene() throws IOException {
         BaseFont font = new RegularFont();
         IntroSceneLayout.populate(this, font);
+        IntroSceneLayout.modalContainer.removeControl(IntroSceneLayout.modalDialogConfirm);
         populateActiveControls();
-        BaseUIElement.currentActiveElement = IntroSceneLayout.dismissButton;
     }
 
     protected void onAction(String action) {
         super.onAction(action);
-        if ("dismissTestDialog".equals(action)) {
-            IntroSceneLayout.modalContainer.removeControl(IntroSceneLayout.testDialogLayer);
+        if ("dismissDialog".equals(action)) {
+            IntroSceneLayout.modalContainer.removeControl(IntroSceneLayout.modalDialogConfirm);
             populateActiveControls();
+            BaseUIElement.currentActiveControl = currentActiveControl;
+            currentActiveControl = null;
+            return;
+        }
+        if ("action1".equals(action)) {
+            showConfirmDialog();
             return;
         }
         IntroSceneLayout.infoText.setText(action);
     }
+
+    private void showConfirmDialog() {
+        currentActiveControl = BaseUIElement.currentActiveControl;
+        IntroSceneLayout.modalContainer.addControl(IntroSceneLayout.modalDialogConfirm);
+        clearActiveControls();
+        populateActiveControls(IntroSceneLayout.modalContainer);
+        BaseUIElement.currentActiveControl = getFirstActiveControl();
+    }
+
 }

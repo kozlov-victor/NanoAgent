@@ -20,7 +20,7 @@ public class TextLabel extends BaseUIElement {
     private static final int DEFAULT_LINE_HEIGHT = 12;
 
     private final BaseFont font;
-    private String text;
+    private String text = "";
     private int ascent;
     private int lineHeight;
     private int[] lineStarts = new int[1];
@@ -31,12 +31,11 @@ public class TextLabel extends BaseUIElement {
     private int verticalAlignment = ALIGN_TOP;
     private int lineCount = 1;
 
-    public TextLabel(BaseFont font, String text) {
+    public TextLabel(BaseFont font) {
         if (font == null || text == null) {
             throw new IllegalArgumentException("Font and text must not be null");
         }
         this.font = font;
-        setText(text);
     }
 
     public void setHorizontalAlignment(int alignment) {

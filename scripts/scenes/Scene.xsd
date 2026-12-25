@@ -43,7 +43,7 @@
         </xs:choice>
     </xs:group>
 
-    <xs:attributeGroup name="containerAttributes">
+    <xs:complexType name="BaseUIElement" abstract="true">
         <xs:attribute name="id" type="xs:NCName"/>
         <xs:attribute name="width" type="dimensionType"/>
         <xs:attribute name="height" type="dimensionType"/>
@@ -52,54 +52,65 @@
         <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
         <xs:attribute name="bgColor" type="colorType"/>
         <xs:attribute name="borderColor" type="colorType"/>
+        <xs:attribute name="backgroundPattern" type="xs:anyURI"/>
         <xs:attribute name="style" type="xs:string"/>
-    </xs:attributeGroup>
-
-    <xs:complexType name="containerType">
-        <xs:sequence>
-            <xs:group ref="layoutChildren" minOccurs="0" maxOccurs="unbounded"/>
-        </xs:sequence>
-        <xs:attributeGroup ref="containerAttributes"/>
-        <xs:attribute name="orientation" default="horizontal">
-            <xs:simpleType>
-                <xs:restriction base="xs:string">
-                    <xs:enumeration value="horizontal"/>
-                    <xs:enumeration value="vertical"/>
-                </xs:restriction>
-            </xs:simpleType>
-        </xs:attribute>
-        <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
-        <xs:attribute name="verticalAlign" default="top">
-            <xs:simpleType>
-                <xs:restriction base="xs:string">
-                    <xs:enumeration value="top"/>
-                    <xs:enumeration value="center"/>
-                    <xs:enumeration value="bottom"/>
-                </xs:restriction>
-            </xs:simpleType>
-        </xs:attribute>
     </xs:complexType>
 
-    <xs:complexType name="frameType">
-        <xs:sequence>
-            <xs:group ref="layoutChildren" minOccurs="0" maxOccurs="unbounded"/>
-        </xs:sequence>
-        <xs:attributeGroup ref="containerAttributes"/>
+    <xs:complexType name="BaseLayout">
+        <xs:complexContent>
+            <xs:extension base="BaseUIElement">
+                <xs:sequence>
+                    <xs:group ref="layoutChildren" minOccurs="0" maxOccurs="unbounded"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
     </xs:complexType>
 
-    <xs:complexType name="textControlType" mixed="true">
-        <xs:attribute name="id" type="xs:NCName"/>
-        <xs:attribute name="width" type="dimensionType"/>
-        <xs:attribute name="height" type="dimensionType"/>
-        <xs:attribute name="margin" type="edgesType"/>
-        <xs:attribute name="padding" type="edgesType"/>
-        <xs:attribute name="weight" type="xs:nonNegativeInteger"/>
-        <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
-        <xs:attribute name="verticalAlign" type="verticalAlignmentType" default="top"/>
-        <xs:attribute name="bgColor" type="colorType"/>
-        <xs:attribute name="borderColor" type="colorType"/>
-        <xs:attribute name="style" type="xs:string"/>
-        <xs:attribute name="action" type="xs:string"/>
+    <xs:complexType name="FrameLayout">
+        <xs:complexContent>
+            <xs:extension base="BaseLayout"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="LinearLayout">
+        <xs:complexContent>
+            <xs:extension base="BaseLayout">
+                <xs:attribute name="orientation" default="horizontal">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="horizontal"/>
+                            <xs:enumeration value="vertical"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
+                <xs:attribute name="verticalAlign" default="top">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="top"/>
+                            <xs:enumeration value="center"/>
+                            <xs:enumeration value="bottom"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:attribute>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="TextLabel">
+        <xs:complexContent mixed="true">
+            <xs:extension base="BaseUIElement">
+                <xs:attribute name="horizontalAlign" type="horizontalAlignmentType" default="left"/>
+                <xs:attribute name="verticalAlign" type="verticalAlignmentType" default="top"/>
+                <xs:attribute name="action" type="xs:string"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="Button">
+        <xs:complexContent mixed="true">
+            <xs:extension base="TextLabel"/>
+        </xs:complexContent>
     </xs:complexType>
 
     <xs:element name="scene">
@@ -110,8 +121,8 @@
             <xs:anyAttribute namespace="##any" processContents="lax"/>
         </xs:complexType>
     </xs:element>
-    <xs:element name="linearLayout" type="containerType"/>
-    <xs:element name="frameLayout" type="frameType"/>
-    <xs:element name="textLabel" type="textControlType"/>
-    <xs:element name="button" type="textControlType"/>
+    <xs:element name="linearLayout" type="LinearLayout"/>
+    <xs:element name="frameLayout" type="FrameLayout"/>
+    <xs:element name="textLabel" type="TextLabel"/>
+    <xs:element name="button" type="Button"/>
 </xs:schema>

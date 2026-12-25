@@ -4,13 +4,9 @@ import javax.microedition.lcdui.Graphics;
 import java.util.Enumeration;
 import java.util.Vector;
 
-public class BaseLayout extends BaseUIElement {
+public abstract class BaseLayout extends BaseUIElement {
 
     protected final Vector controls = new Vector();
-
-    public Enumeration getControlsIterator() {
-        return controls.elements();
-    }
 
     public void addControl(BaseUIElement control) {
         if (control == null) {
@@ -98,6 +94,10 @@ public class BaseLayout extends BaseUIElement {
             }
         }
         return maxHeight;
+    }
+
+    public Vector getControls() {
+        return controls;
     }
 
     public void render(Graphics graphics) {
