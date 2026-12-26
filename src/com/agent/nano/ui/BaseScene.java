@@ -2,6 +2,7 @@ package com.agent.nano.ui;
 
 import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
 import java.util.Enumeration;
 import java.util.Vector;
 
@@ -55,6 +56,26 @@ public abstract class BaseScene {
     }
 
     protected void onAction(String action) {}
+
+    public static Image createSolidBitmap(int width, int height, int red, int green, int blue, int alpha) {
+        if (width <= 0 || height <= 0) {
+            throw new IllegalArgumentException("Bitmap dimensions must be positive");
+        }
+        if (red < 0 || red > 255 || green < 0 || green > 255
+                || blue < 0 || blue > 255 || alpha < 0 || alpha > 255) {
+            throw new IllegalArgumentException("Color and alpha values must be between 0 and 255");
+        }
+        if ((long) width * height > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("Bitmap is too large");
+        }
+
+        int[] pixels = new int[width * height];
+        int color = (alpha << 24) | (red << 16) | (green << 8) | blue;
+        for (int i = 0; i < pixels.length; i++) {
+            pixels[i] = color;
+        }
+        return Image.createRGBImage(pixels, width, height, true);
+    }
 
     public void addControl(BaseUIElement control) {
         if (control == null) {

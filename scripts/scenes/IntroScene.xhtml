@@ -81,19 +81,16 @@
         <linearLayout orientation="vertical"
                       id="modalDialogConfirm"
                       width="match_parent" height="match_parent"
-                      backgroundPattern="pattern.png"
+                      backgroundPattern="BaseScene.createSolidBitmap(32,32,50,50,50,150)"
                       horizontalAlign="center" verticalAlign="center">
             <linearLayout orientation="vertical"
                           width="85%" padding="8,8,8,8"
                           style="background-color: #5d69b3; border-color: white">
                 <textLabel horizontalAlign="center">Увага</textLabel>
-                <textLabel id="modalDialogConfirmText" width="match_parent" margin="8,0,8,0">
-                    Ви дійсно бажаєте здійснити цю тестову дію? Чи може ні.
-                    Я пишу це просто, шоб було багато тексту, шоб перевірити, як він вміщається
-                </textLabel>
+                <textLabel id="modalDialogConfirmText" width="match_parent" margin="8,0,8,0"/>
                 <linearLayout orientation="horizontal" width="match_parent">
                     <button action="dismissDialog" horizontalAlign="center"
-                            padding="4,8,4,8" margin="4,0,0,0"
+                            padding="4,8,4,8" margin="4,4,0,0"
                             style="background-color: var(--main-color); border-color: white">
                         Так
                     </button>
